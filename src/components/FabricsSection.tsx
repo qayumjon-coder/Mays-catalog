@@ -1,10 +1,13 @@
 import { useLocale } from '../context/useLocale'
 import {
+  ALL_LOCALES,
+  CATALOG_COPY,
   CATALOG_PRODUCTS,
   FABRIC_KEYS,
   formatProductCount,
   type FabricKey,
 } from '../data/catalogData'
+import { StableLabel } from './StableLabel'
 
 interface FabricsSectionProps {
   activeFabric: FabricKey | null
@@ -49,7 +52,12 @@ export function FabricsSection({
             onClick={onShowAllProducts}
             className="anim-btn cursor-pointer bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)] font-medium text-[15px] px-5 py-3 rounded-[12px] whitespace-nowrap"
           >
-            {copy.common.all} →
+            <StableLabel
+              values={ALL_LOCALES.map(
+                (code) => `${CATALOG_COPY[code].common.all} →`,
+              )}
+              current={`${copy.common.all} →`}
+            />
           </button>
         </div>
 

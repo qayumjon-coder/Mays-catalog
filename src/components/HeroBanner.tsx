@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLocale } from '../context/useLocale'
+import { ALL_LOCALES, CATALOG_COPY } from '../data/catalogData'
+import { StableLabel } from './StableLabel'
 
 interface HeroBannerProps {
   onBrowseCatalog: () => void
@@ -37,7 +39,7 @@ export function HeroBanner({
     >
       <div
         style={{ background: 'var(--hero-bg)' }}
-        className="relative isolate overflow-hidden rounded-[24px] sm:rounded-[28px] lg:min-h-[410px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-stretch"
+        className="relative isolate overflow-hidden rounded-[24px] sm:rounded-[28px] lg:min-h-[558px] grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] items-stretch"
       >
         <svg
           aria-hidden="true"
@@ -67,7 +69,7 @@ export function HeroBanner({
             {activeSlide.badge}
           </span>
 
-          <h1 className="m-0 font-heading font-extrabold text-[clamp(30px,4.2vw,52px)] leading-[1.06] tracking-[-0.03em] text-white">
+          <h1 className="m-0 font-heading font-extrabold text-[clamp(28px,3.6vw,46px)] leading-[1.08] tracking-[-0.03em] text-white">
             {activeSlide.headline}
           </h1>
 
@@ -81,14 +83,24 @@ export function HeroBanner({
               onClick={onBrowseCatalog}
               className="anim-btn cursor-pointer border-0 bg-white text-[#0B1220] font-semibold text-[15px] sm:text-[16px] px-5 sm:px-6 py-3 sm:py-3.5 rounded-[12px]"
             >
-              {activeSlide.primaryCta}
+              <StableLabel
+                values={ALL_LOCALES.map(
+                  (code) => CATALOG_COPY[code].heroSlides[slideIndex]?.primaryCta ?? '',
+                )}
+                current={activeSlide.primaryCta}
+              />
             </button>
             <button
               type="button"
               onClick={onRequestQuote}
               className="anim-btn cursor-pointer bg-transparent border border-white/60 hover:border-white text-white font-medium text-[15px] sm:text-[16px] px-5 sm:px-6 py-3 sm:py-3.5 rounded-[12px]"
             >
-              {activeSlide.secondaryCta}
+              <StableLabel
+                values={ALL_LOCALES.map(
+                  (code) => CATALOG_COPY[code].heroSlides[slideIndex]?.secondaryCta ?? '',
+                )}
+                current={activeSlide.secondaryCta}
+              />
             </button>
           </div>
 

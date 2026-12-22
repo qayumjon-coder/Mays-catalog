@@ -177,14 +177,47 @@ export function ProductDetailDialog({
                   type="button"
                   onClick={() => onToggleSave(product.id)}
                   aria-pressed={isSaved}
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-[10px] border px-4 py-2.5 text-sm font-medium transition-colors ${
+                  aria-label={isSaved ? copy.common.unsaveItem : copy.common.saveItem}
+                  title={isSaved ? copy.common.unsaveItem : copy.common.saveItem}
+                  className={`inline-grid place-items-center cursor-pointer overflow-hidden rounded-[10px] border px-4 py-2.5 text-sm font-medium motion-safe:transition-colors motion-safe:duration-300 ${
                     isSaved
-                      ? 'border-[var(--accent)] bg-[var(--icon-chip-bg)] text-[var(--accent-text)]'
-                      : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text)]'
+                      ? 'border-rose-500/50 bg-rose-500/12 text-rose-500 hover:bg-rose-500/20'
+                      : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:border-rose-400 hover:text-rose-500'
                   }`}
                 >
-                  <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
-                  <span>{isSaved ? copy.common.unsaveItem : copy.common.saveItem}</span>
+                  <span
+                    aria-hidden={isSaved}
+                    className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-2 whitespace-nowrap motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isSaved
+                        ? 'opacity-0 -translate-y-2 scale-95 pointer-events-none'
+                        : 'opacity-100 translate-y-0 scale-100'
+                    }`}
+                  >
+                    <Heart
+                      className={`h-4 w-4 shrink-0 motion-safe:transition-transform motion-safe:duration-300 ${
+                        isSaved ? 'scale-50' : 'scale-100'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{copy.common.saveItem}</span>
+                  </span>
+
+                  <span
+                    aria-hidden={!isSaved}
+                    className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-2 whitespace-nowrap motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isSaved
+                        ? 'opacity-100 translate-y-0 scale-100'
+                        : 'opacity-0 translate-y-2 scale-95 pointer-events-none'
+                    }`}
+                  >
+                    <Check
+                      className={`h-4 w-4 shrink-0 motion-safe:transition-transform motion-safe:duration-300 ${
+                        isSaved ? 'scale-100 rotate-0' : 'scale-50 -rotate-20'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{copy.common.savedItem}</span>
+                  </span>
                 </button>
               </div>
             </div>

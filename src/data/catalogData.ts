@@ -1,5 +1,7 @@
 export type Locale = 'en' | 'ru' | 'uz'
 
+export const ALL_LOCALES: readonly Locale[] = ['en', 'ru', 'uz']
+
 export type CategoryKey = 'all' | 'tops' | 'bottoms' | 'sleepwear'
 
 export type SubCategoryKey =
@@ -304,6 +306,7 @@ export interface CatalogCopy {
     fromPrefix: string
     photoPlaceholder: string
     saveItem: string
+    savedItem: string
     unsaveItem: string
     addToQuote: string
     addedToQuote: string
@@ -411,7 +414,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       prevSlide: 'Previous slide',
       nextSlide: 'Next slide',
       catalog: 'Catalog',
-      searchPlaceholder: 'Search by product name or code…',
+      searchPlaceholder: 'Search name or code…',
       searchLabel: 'Search products',
       clearSearch: 'Clear search',
       savedProducts: 'Saved products',
@@ -433,6 +436,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       fromPrefix: 'from',
       photoPlaceholder: 'Sample photo',
       saveItem: 'Save',
+      savedItem: 'Saved',
       unsaveItem: 'Remove from saved',
       addToQuote: 'Add to quote list',
       addedToQuote: 'In quote list',
@@ -608,7 +612,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       prevSlide: 'Предыдущий слайд',
       nextSlide: 'Следующий слайд',
       catalog: 'Каталог',
-      searchPlaceholder: 'Поиск по названию или коду…',
+      searchPlaceholder: 'Поиск модели или кода…',
       searchLabel: 'Поиск товаров',
       clearSearch: 'Очистить поиск',
       savedProducts: 'Избранное',
@@ -630,6 +634,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       fromPrefix: 'от',
       photoPlaceholder: 'Фото образца',
       saveItem: 'Сохранить',
+      savedItem: 'Сохранено',
       unsaveItem: 'Убрать из избранного',
       addToQuote: 'Добавить в расчёт',
       addedToQuote: 'В списке расчёта',
@@ -805,7 +810,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       prevSlide: 'Oldingi slayd',
       nextSlide: 'Keyingi slayd',
       catalog: 'Katalog',
-      searchPlaceholder: 'Nomi yoki kodi bo‘yicha qidirish…',
+      searchPlaceholder: 'Model yoki kod qidirish…',
       searchLabel: 'Mahsulotlarni qidirish',
       clearSearch: 'Qidiruvni tozalash',
       savedProducts: 'Saqlanganlar',
@@ -827,6 +832,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       fromPrefix: 'dan',
       photoPlaceholder: 'Namuna surati',
       saveItem: 'Saqlash',
+      savedItem: 'Saqlandi',
       unsaveItem: 'Saqlanganlardan o‘chirish',
       addToQuote: 'So‘rovga qo‘shish',
       addedToQuote: 'Ro‘yxatga qo‘shildi',

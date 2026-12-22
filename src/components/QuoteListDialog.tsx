@@ -238,24 +238,24 @@ export function QuoteListDialog({
       aria-labelledby={titleId}
       {...dialogExtraProps}
       style={{ boxShadow: 'var(--menu-shadow)' }}
-      className={`m-auto max-h-[90dvh] overflow-hidden rounded-[22px] border border-[var(--border-strong)] bg-[var(--surface)] p-0 text-[var(--text)] ${
-        submitted ? 'w-[min(94vw,600px)]' : 'w-[min(94vw,920px)]'
+      className={`m-auto max-h-[90dvh] overflow-hidden rounded-[20px] sm:rounded-[22px] border border-[var(--border-strong)] bg-[var(--surface)] p-0 text-[var(--text)] ${
+        submitted ? 'w-[calc(100vw-24px)] max-w-[600px]' : 'w-[calc(100vw-24px)] max-w-[920px]'
       }`}
     >
       <div className="flex max-h-[90dvh] flex-col">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4 sm:px-6 sm:py-5">
-          <div className="flex items-center gap-3.5">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] px-4 py-3.5 sm:px-6 sm:py-5">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
             <span
               style={{
                 backgroundColor: 'var(--icon-chip-bg)',
                 color: 'var(--accent-text)',
               }}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] sm:h-11 sm:w-11"
             >
               <ClipboardList className="h-5 w-5" aria-hidden="true" />
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id={titleId}
@@ -269,7 +269,7 @@ export function QuoteListDialog({
                   </span>
                 )}
               </div>
-              <p className="m-0 mt-0.5 text-xs text-[var(--text-muted)] sm:text-[13px]">
+              <p className="m-0 mt-0.5 text-xs leading-snug text-[var(--text-muted)] sm:text-[13px]">
                 {copy.dialogs.quoteSubtitle}
               </p>
             </div>
@@ -382,7 +382,7 @@ export function QuoteListDialog({
           <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
             <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
               {/* Left Column: Selected Models & Live Estimate */}
-              <div className="flex flex-col gap-4 border-b border-[var(--border)] p-5 sm:p-6 lg:border-r lg:border-b-0">
+              <div className="flex flex-col gap-3.5 sm:gap-4 border-b border-[var(--border)] p-4 sm:p-6 lg:border-r lg:border-b-0">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="m-0 text-xs font-bold uppercase tracking-[0.07em] text-[var(--text-muted)]">
                     {copy.dialogs.selectedItemsTitle}
@@ -425,7 +425,7 @@ export function QuoteListDialog({
                   </div>
                 ) : (
                   <>
-                    <ul className="m-0 max-h-[280px] list-none space-y-2.5 overflow-y-auto p-0 pr-0.5 lg:max-h-[340px]">
+                    <ul className="m-0 list-none space-y-2.5 p-0 lg:max-h-[340px] lg:overflow-y-auto lg:pr-0.5">
                       {items.map(({ product, qty }) => {
                         const atMin = qty <= product.moq
                         const unitPrice = parsePrice(product.priceFrom)
@@ -435,10 +435,10 @@ export function QuoteListDialog({
                         return (
                           <li
                             key={product.id}
-                            className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 transition-colors hover:border-[var(--border-strong)]"
+                            className="rounded-[14px] border border-[var(--border)] bg-[var(--surface-subtle)] p-3 sm:p-3.5 transition-colors hover:border-[var(--border-strong)]"
                           >
-                            <div className="flex items-start gap-3">
-                              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--surface)]">
+                            <div className="flex items-start gap-2.5 sm:gap-3">
+                              <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-[10px] border border-[var(--border)] bg-[var(--surface)]">
                                 <Shirt
                                   className="h-4 w-4 text-[var(--text-muted)] opacity-70"
                                   strokeWidth={1.7}
@@ -458,87 +458,86 @@ export function QuoteListDialog({
                                 </div>
                               </div>
 
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <p className="m-0 truncate text-sm font-bold text-[var(--text)]">
-                                      {copy.subCategories[product.subCategory]} · {product.code}
-                                    </p>
-                                    <p className="m-0 mt-0.5 text-xs text-[var(--text-muted)]">
-                                      {copy.fabrics[product.fabricKey]} · {product.gsm} ·{' '}
-                                      {formatPriceFrom(locale, copy, product.priceFrom)}
-                                    </p>
-                                  </div>
+                              <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <p className="m-0 text-sm font-bold leading-snug text-[var(--text)]">
+                                    {copy.subCategories[product.subCategory]} · {product.code}
+                                  </p>
+                                  <p className="m-0 mt-0.5 text-xs leading-snug text-[var(--text-muted)]">
+                                    {copy.fabrics[product.fabricKey]} · {product.gsm} ·{' '}
+                                    {formatPriceFrom(locale, copy, product.priceFrom)}
+                                  </p>
+                                </div>
 
+                                <button
+                                  type="button"
+                                  onClick={() => onRemoveItem(product.id)}
+                                  aria-label={`${copy.dialogs.removeLabel} ${product.code}`}
+                                  title={copy.dialogs.removeLabel}
+                                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-[var(--text-muted)] transition-colors hover:border-red-400/50 hover:bg-red-500/10 hover:text-red-500"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Full-width bottom row prevents wrapping on narrow mobile screens */}
+                            <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--border)]/70 pt-2.5">
+                              <div className="flex min-w-0 items-center gap-2">
+                                <div className="inline-flex shrink-0 items-center rounded-[9px] border border-[var(--border)] bg-[var(--surface)] transition-all focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/25">
                                   <button
                                     type="button"
-                                    onClick={() => onRemoveItem(product.id)}
-                                    aria-label={`${copy.dialogs.removeLabel} ${product.code}`}
-                                    title={copy.dialogs.removeLabel}
-                                    className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-[8px] border border-transparent bg-transparent text-[var(--text-muted)] transition-colors hover:border-red-400/50 hover:bg-red-500/10 hover:text-red-500"
+                                    disabled={atMin}
+                                    onClick={() => onUpdateQty(product.id, -50)}
+                                    aria-label="-50"
+                                    className={`inline-flex h-8 w-8 sm:h-7 sm:w-7 items-center justify-center rounded-l-[8px] border-0 bg-transparent transition-colors ${
+                                      atMin
+                                        ? 'cursor-not-allowed text-[var(--text-muted)] opacity-35'
+                                        : 'cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]'
+                                    }`}
                                   >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Minus className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
+                                  </button>
+                                  <input
+                                    type="number"
+                                    inputMode="numeric"
+                                    min={product.moq}
+                                    step={50}
+                                    aria-label={`${copy.dialogs.quantityLabel} ${product.code}`}
+                                    value={displayedQty}
+                                    onChange={(e) =>
+                                      setDraftQty((prev) => ({
+                                        ...prev,
+                                        [product.id]: e.target.value,
+                                      }))
+                                    }
+                                    onBlur={() => commitDraftQty(product)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === 'Enter') {
+                                        e.preventDefault()
+                                        commitDraftQty(product)
+                                        ;(e.currentTarget as HTMLInputElement).blur()
+                                      }
+                                    }}
+                                    className="h-8 w-[50px] sm:h-7 sm:w-[58px] border-0 outline-none focus-visible:outline-none bg-transparent px-1 text-center text-xs font-bold tabular-nums text-[var(--text)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => onUpdateQty(product.id, 50)}
+                                    aria-label="+50"
+                                    className="inline-flex h-8 w-8 sm:h-7 sm:w-7 cursor-pointer items-center justify-center rounded-r-[8px] border-0 bg-transparent text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+                                  >
+                                    <Plus className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                                   </button>
                                 </div>
-
-                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border)]/70 pt-2.5">
-                                  <div className="flex items-center gap-2">
-                                    <div className="inline-flex items-center rounded-[9px] border border-[var(--border)] bg-[var(--surface)] transition-all focus-within:border-[var(--accent)] focus-within:ring-2 focus-within:ring-[var(--accent)]/25">
-                                      <button
-                                        type="button"
-                                        disabled={atMin}
-                                        onClick={() => onUpdateQty(product.id, -50)}
-                                        aria-label="-50"
-                                        className={`inline-flex h-7 w-7 items-center justify-center rounded-l-[8px] border-0 bg-transparent transition-colors ${
-                                          atMin
-                                            ? 'cursor-not-allowed text-[var(--text-muted)] opacity-35'
-                                            : 'cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]'
-                                        }`}
-                                      >
-                                        <Minus className="h-3 w-3" />
-                                      </button>
-                                      <input
-                                        type="number"
-                                        inputMode="numeric"
-                                        min={product.moq}
-                                        step={50}
-                                        aria-label={`${copy.dialogs.quantityLabel} ${product.code}`}
-                                        value={displayedQty}
-                                        onChange={(e) =>
-                                          setDraftQty((prev) => ({
-                                            ...prev,
-                                            [product.id]: e.target.value,
-                                          }))
-                                        }
-                                        onBlur={() => commitDraftQty(product)}
-                                        onKeyDown={(e) => {
-                                          if (e.key === 'Enter') {
-                                            e.preventDefault()
-                                            commitDraftQty(product)
-                                            ;(e.currentTarget as HTMLInputElement).blur()
-                                          }
-                                        }}
-                                        className="h-7 w-[58px] border-0 outline-none focus-visible:outline-none bg-transparent px-1 text-center text-xs font-bold tabular-nums text-[var(--text)] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() => onUpdateQty(product.id, 50)}
-                                        aria-label="+50"
-                                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-r-[8px] border-0 bg-transparent text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
-                                      >
-                                        <Plus className="h-3 w-3" />
-                                      </button>
-                                    </div>
-                                    <span className="text-[11px] font-medium text-[var(--text-muted)]">
-                                      {copy.dialogs.minMoqHint} {product.moq}
-                                    </span>
-                                  </div>
-
-                                  <span className="font-heading text-sm font-extrabold tabular-nums text-[var(--text)]">
-                                    {formatUsd(lineTotal)}
-                                  </span>
-                                </div>
+                                <span className="whitespace-nowrap text-[11px] font-medium text-[var(--text-muted)]">
+                                  {copy.dialogs.minMoqHint} {product.moq}
+                                </span>
                               </div>
+
+                              <span className="shrink-0 whitespace-nowrap font-heading text-sm font-extrabold tabular-nums text-[var(--text)]">
+                                {formatUsd(lineTotal)}
+                              </span>
                             </div>
                           </li>
                         )
@@ -580,7 +579,7 @@ export function QuoteListDialog({
               </div>
 
               {/* Right Column: Contact & Branding Form */}
-              <div className="flex flex-col gap-4 p-5 sm:p-6">
+              <div className="flex flex-col gap-4 p-4 sm:p-6">
                 <h3 className="m-0 text-xs font-bold uppercase tracking-[0.07em] text-[var(--text-muted)]">
                   {copy.dialogs.contactSectionTitle}
                 </h3>
@@ -689,7 +688,7 @@ export function QuoteListDialog({
             </div>
 
             {/* Footer Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface-subtle)]/60 px-5 py-3.5 sm:px-6 sm:py-4">
+            <div className="flex flex-col gap-2.5 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-4">
               <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
                 <ShieldCheck
                   className="h-4 w-4 shrink-0 text-[var(--accent-text)]"
@@ -698,19 +697,19 @@ export function QuoteListDialog({
                 <span>{copy.dialogs.noPaymentNote}</span>
               </div>
 
-              <div className="ml-auto flex items-center gap-2.5">
+              <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-2.5">
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="cursor-pointer rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+                  className="shrink-0 cursor-pointer whitespace-nowrap rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)] sm:text-sm"
                 >
                   {copy.common.close}
                 </button>
                 <button
                   type="submit"
-                  className="anim-btn inline-flex cursor-pointer items-center gap-2 rounded-[12px] border-0 bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)]"
+                  className="anim-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[12px] border-0 bg-[var(--accent)] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[var(--accent-hover)] sm:flex-none sm:px-5 sm:text-sm"
                 >
-                  <Send className="h-4 w-4" aria-hidden="true" />
+                  <Send className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{copy.dialogs.submitQuote}</span>
                 </button>
               </div>

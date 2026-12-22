@@ -1,4 +1,6 @@
 import { useLocale } from '../context/useLocale'
+import { ALL_LOCALES, CATALOG_COPY } from '../data/catalogData'
+import { StableLabel } from './StableLabel'
 
 interface PromoBannerProps {
   onRequestQuote: () => void
@@ -55,13 +57,13 @@ export function PromoBanner({ onRequestQuote }: PromoBannerProps) {
             backgroundColor: 'var(--promo-bg)',
             borderColor: 'var(--promo-border)',
           }}
-          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] border grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-stretch lg:min-h-[400px]"
+          className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] border grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] items-stretch lg:min-h-[430px]"
         >
           <div className="p-6 sm:p-10 lg:p-12 flex flex-col justify-center gap-[18px] box-border">
             <span className="self-start bg-white/12 text-[#F5F7FA] text-[13px] font-medium px-3 py-1.5 rounded-[12px]">
               {copy.promo.badge}
             </span>
-            <h2 className="m-0 font-heading font-extrabold text-[clamp(30px,4vw,52px)] leading-[1.08] tracking-[-0.03em] text-[#F5F7FA]">
+            <h2 className="m-0 font-heading font-extrabold text-[clamp(28px,3.6vw,46px)] leading-[1.08] tracking-[-0.03em] text-[#F5F7FA]">
               {copy.promo.title}
             </h2>
             <p className="m-0 text-[17px] text-[#B9C2D6] max-w-[420px]">
@@ -73,7 +75,10 @@ export function PromoBanner({ onRequestQuote }: PromoBannerProps) {
                 onClick={onRequestQuote}
                 className="anim-btn cursor-pointer border-0 inline-block bg-[#F5F7FA] text-[#0B1220] font-medium text-[15px] sm:text-[16px] px-6 py-3.5 rounded-[12px]"
               >
-                {copy.promo.cta}
+                <StableLabel
+                  values={ALL_LOCALES.map((code) => CATALOG_COPY[code].promo.cta)}
+                  current={copy.promo.cta}
+                />
               </button>
             </div>
           </div>

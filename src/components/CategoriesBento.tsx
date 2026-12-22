@@ -1,10 +1,13 @@
 import { useLocale } from '../context/useLocale'
 import {
+  ALL_LOCALES,
+  CATALOG_COPY,
   CATALOG_PRODUCTS,
   formatProductCount,
   type CategoryKey,
   type SubCategoryKey,
 } from '../data/catalogData'
+import { StableLabel } from './StableLabel'
 
 interface CategoriesBentoProps {
   onSelectCategory: (category: CategoryKey) => void
@@ -64,7 +67,12 @@ export function CategoriesBento({
             onClick={() => onSelectCategory('all')}
             className="anim-btn cursor-pointer bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)] font-medium text-[15px] px-5 py-3 rounded-[12px] whitespace-nowrap"
           >
-            {copy.common.all} →
+            <StableLabel
+              values={ALL_LOCALES.map(
+                (code) => `${CATALOG_COPY[code].common.all} →`,
+              )}
+              current={`${copy.common.all} →`}
+            />
           </button>
         </div>
 
@@ -130,7 +138,12 @@ export function CategoriesBento({
                   onClick={() => onSelectSubCategory(sub)}
                   className="anim-btn cursor-pointer border-0 bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[var(--text)] text-[14px] font-medium px-3.5 py-2 rounded-[12px] transition-colors"
                 >
-                  {copy.subCategories[sub]}
+                  <StableLabel
+                    values={ALL_LOCALES.map(
+                      (code) => CATALOG_COPY[code].subCategories[sub],
+                    )}
+                    current={copy.subCategories[sub]}
+                  />
                 </button>
               ))}
             </div>
@@ -165,7 +178,12 @@ export function CategoriesBento({
                   className="hidden sm:block pointer-events-none absolute right-7 bottom-4 w-[108px] lg:w-[112px] rotate-[6deg] z-0 bg-[var(--surface)] rounded-[18px] p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] transition-transform duration-300 group-hover:rotate-[4deg] group-hover:-translate-y-0.5"
                 >
                   <div className="w-full aspect-square bg-[var(--surface-subtle)] rounded-[10px] flex items-center justify-center text-center px-1.5 text-[var(--text-muted)] text-[13px]">
-                    {item.chip}
+                    <StableLabel
+                    values={ALL_LOCALES.map(
+                      (code) => CATALOG_COPY[code].subCategories[item.sub],
+                    )}
+                    current={item.chip}
+                  />
                   </div>
                 </div>
 
@@ -206,7 +224,12 @@ export function CategoriesBento({
                     onClick={() => onSelectSubCategory(item.sub)}
                     className="anim-btn cursor-pointer border-0 bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[var(--text)] text-[14px] font-medium px-3.5 py-2 rounded-[12px] transition-colors"
                   >
-                    {item.chip}
+                    <StableLabel
+                    values={ALL_LOCALES.map(
+                      (code) => CATALOG_COPY[code].subCategories[item.sub],
+                    )}
+                    current={item.chip}
+                  />
                   </button>
                 </div>
               </div>

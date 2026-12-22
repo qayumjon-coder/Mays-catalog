@@ -3,12 +3,15 @@ import { RotateCcw, X } from 'lucide-react'
 import { LocaleProvider } from './context/LocaleContext'
 import { useLocale } from './context/useLocale'
 import {
+  ALL_LOCALES,
+  CATALOG_COPY,
   CATALOG_PRODUCTS,
   type CatalogProduct,
   type CategoryKey,
   type FabricKey,
   type SubCategoryKey,
 } from './data/catalogData'
+import { StableLabel } from './components/StableLabel'
 import { MaysLoader } from './components/MaysLoader'
 import { Header, type QuickTagFilter } from './components/Header'
 import { HeroBanner } from './components/HeroBanner'
@@ -417,7 +420,14 @@ function AppShell() {
                         : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)]'
                     }`}
                   >
-                    {tab.label}
+                    <StableLabel
+                      values={ALL_LOCALES.map((code) =>
+                        tab.key === 'all'
+                          ? CATALOG_COPY[code].common.all
+                          : CATALOG_COPY[code].categories[tab.key],
+                      )}
+                      current={tab.label}
+                    />
                   </button>
                 )
               })}
@@ -464,7 +474,14 @@ function AppShell() {
                   }}
                   className="anim-btn cursor-pointer rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-6 py-3 text-[15px] font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
                 >
-                  {hasFilters ? copy.common.showLess : copy.common.allProducts}
+                  <StableLabel
+                    values={ALL_LOCALES.map((code) =>
+                      hasFilters
+                        ? CATALOG_COPY[code].common.showLess
+                        : CATALOG_COPY[code].common.allProducts,
+                    )}
+                    current={hasFilters ? copy.common.showLess : copy.common.allProducts}
+                  />
                 </button>
               </div>
             </>
@@ -495,7 +512,12 @@ function AppShell() {
               onClick={() => handleSelectQuickTag('popular')}
               className="anim-btn cursor-pointer bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)] font-medium text-[15px] px-5 py-3 rounded-[12px] whitespace-nowrap"
             >
-              {copy.common.all} →
+              <StableLabel
+                values={ALL_LOCALES.map(
+                  (code) => `${CATALOG_COPY[code].common.all} →`,
+                )}
+                current={`${copy.common.all} →`}
+              />
             </button>
           </div>
 

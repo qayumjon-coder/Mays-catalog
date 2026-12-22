@@ -2,12 +2,15 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { Heart } from 'lucide-react'
 import { useLocale } from '../context/useLocale'
 import {
+  ALL_LOCALES,
+  CATALOG_COPY,
   SUBCATEGORY_KEYS,
   type Locale,
   type SubCategoryKey,
 } from '../data/catalogData'
 import { FlagIcon } from './Flags'
 import { MaysLogo } from './MaysLogo'
+import { StableLabel } from './StableLabel'
 import { ThemeToggle } from './ThemeToggle'
 
 export type QuickTagFilter = 'new' | 'popular' | 'private-label'
@@ -160,7 +163,10 @@ export function Header({
                 <rect x="3" y="14" width="7" height="7" rx="1.5" />
                 <rect x="14" y="14" width="7" height="7" rx="1.5" />
               </svg>
-              <span>{copy.common.catalog}</span>
+              <StableLabel
+                values={ALL_LOCALES.map((code) => CATALOG_COPY[code].common.catalog)}
+                current={copy.common.catalog}
+              />
             </button>
 
             {isCatalogOpen && (
@@ -240,7 +246,7 @@ export function Header({
               value={searchQuery}
               onChange={handleSearchInput}
               placeholder={copy.common.searchPlaceholder}
-              className="flex-1 min-w-0 border-0 outline-none focus:outline-none focus-visible:outline-none bg-transparent text-[var(--text)] placeholder:text-[var(--text-muted)] font-[inherit] text-[14px] sm:text-[15px]"
+              className="flex-1 min-w-0 border-0 outline-none focus:outline-none focus-visible:outline-none bg-transparent text-[var(--text)] placeholder:text-[var(--text-muted)] font-[inherit] text-[13px] sm:text-[15px]"
             />
             {searchQuery && (
               <button
@@ -255,7 +261,7 @@ export function Header({
           </div>
 
           {/* Right Controls */}
-          <div className="order-2 sm:order-3 lg:order-4 ml-auto lg:ml-0 flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="order-2 sm:order-3 lg:order-4 ml-auto lg:ml-0 flex items-center gap-2.5 sm:gap-2 shrink-0">
             <div
               role="group"
               aria-label={copy.common.languageAriaLabel}
@@ -300,13 +306,13 @@ export function Header({
             >
               <Heart
                 className={`h-5 w-5 transition-colors ${
-                  savedCount > 0 ? 'fill-current text-[var(--accent-text)]' : ''
+                  savedCount > 0 ? 'fill-current text-rose-500' : ''
                 }`}
                 strokeWidth={1.9}
                 aria-hidden="true"
               />
               {savedCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[20px] px-1 rounded-full bg-[var(--accent)] ring-2 ring-[var(--surface)] text-white text-[11px] font-bold flex items-center justify-center leading-none">
+                <span className="absolute -top-1 -right-1 sm:-top-1.5 sm:-right-1.5 min-w-[18px] h-[18px] sm:min-w-[20px] sm:h-[20px] px-1 rounded-full bg-rose-500 ring-2 ring-[var(--surface)] text-white text-[10px] sm:text-[11px] font-bold flex items-center justify-center leading-none">
                   {savedCount}
                 </span>
               )}
@@ -333,7 +339,12 @@ export function Header({
               >
                 <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
               </svg>
-              <span className="hidden sm:inline">{copy.common.quoteList}</span>
+              <span className="hidden sm:inline-flex">
+                <StableLabel
+                  values={ALL_LOCALES.map((code) => CATALOG_COPY[code].common.quoteList)}
+                  current={copy.common.quoteList}
+                />
+              </span>
               <span className="flex items-center justify-center min-w-[26px] sm:min-w-[30px] h-[26px] sm:h-[30px] rounded-[8px] bg-white text-[#1F4FD8] text-[13px] sm:text-[14px] font-bold">
                 {quoteCount}
               </span>
@@ -417,18 +428,39 @@ export function Header({
                     : 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)]'
                 }`}
               >
-                {copy.subCategories[sub]}
+                <StableLabel
+                  values={ALL_LOCALES.map(
+                    (code) => CATALOG_COPY[code].subCategories[sub],
+                  )}
+                  current={copy.subCategories[sub]}
+                />
               </button>
             )
           })}
 
           {(
             [
-              { key: 'new', label: copy.common.newTag },
-              { key: 'popular', label: copy.common.popularTag },
-              { key: 'private-label', label: copy.common.privateLabelTag },
+              {
+                key: 'new',
+                label: copy.common.newTag,
+                values: ALL_LOCALES.map((code) => CATALOG_COPY[code].common.newTag),
+              },
+              {
+                key: 'popular',
+                label: copy.common.popularTag,
+                values: ALL_LOCALES.map(
+                  (code) => CATALOG_COPY[code].common.popularTag,
+                ),
+              },
+              {
+                key: 'private-label',
+                label: copy.common.privateLabelTag,
+                values: ALL_LOCALES.map(
+                  (code) => CATALOG_COPY[code].common.privateLabelTag,
+                ),
+              },
             ] as const
-          ).map(({ key, label }) => {
+          ).map(({ key, label, values }) => {
             const isActive = activeQuickTag === key
             return (
               <button
@@ -442,7 +474,7 @@ export function Header({
                     : 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--accent)] text-[var(--accent-text)]'
                 }`}
               >
-                {label}
+                <StableLabel values={values} current={label} />
               </button>
             )
           })}
