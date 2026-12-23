@@ -315,6 +315,7 @@ export interface CatalogCopy {
     requestQuote: string
     resetFilters: string
     noResults: string
+    viewSpecs: string
   }
   categories: Record<CategoryKey, string>
   subCategories: Record<SubCategoryKey, string>
@@ -327,6 +328,28 @@ export interface CatalogCopy {
     secondaryCta: string
     photoLabel: string
   }>
+  heroQuickQuote: {
+    needQuoteLabel: string
+    replyTimeLabel: string
+    cardTitle: string
+    stepPrefix: string
+    stepOfLabel: string
+    step1Legend: string
+    step1Hint: string
+    step2Legend: string
+    qtyLabel: string
+    step2Hint: string
+    step3Legend: string
+    nextLabel: string
+    backLabel: string
+    submitLabel: string
+    sentTitle: string
+    sentText: string
+    startOverLabel: string
+    fullQuoteLabel: string
+    qtyOptions: string[]
+    tickerItems: string[]
+  }
   trustItems: Array<{
     title: string
     subtitle: string
@@ -401,6 +424,66 @@ export interface CatalogCopy {
     privacy: string
     terms: string
   }
+  colorNames: Record<string, string>
+  savedPage: {
+    subtitleSuffix: string
+    addAllToQuote: string
+    copyLink: string
+    copiedLink: string
+    clearAll: string
+    emptyTitle: string
+    emptySubtitle: string
+    browseCatalog: string
+    popularTitle: string
+    accountTitle: string
+    accountSubtitle: string
+    createAccount: string
+    logIn: string
+    accountNotice: string
+  }
+  quotePage: {
+    subtitleSuffix: string
+    generalSubtitle: string
+    colorLabel: string
+    sizesLabel: string
+    addItemNote: string
+    hideItemNote: string
+    itemNotePlaceholder: string
+    continueBrowsing: string
+    clearList: string
+    summaryTitle: string
+    productsLabel: string
+    totalPiecesLabel: string
+    estimatedTotalLabel: string
+    nameLabel: string
+    companyLabel: string
+    emailLabel: string
+    emailPlaceholder: string
+    phoneLabel: string
+    deliveryDateLabel: string
+    messageLabel: string
+    messagePlaceholder: string
+    consentLabel: string
+    sendRequest: string
+    downloadPdf: string
+    replyFootnote: string
+    emptyTitle: string
+    emptySubtitle: string
+    browseCatalog: string
+    requestWithoutProducts: string
+    youMayAlsoAdd: string
+    popularTitle: string
+    decreaseQty: string
+    increaseQty: string
+    qtyForPrefix: string
+    sentTitle: string
+    sentText: string
+    referenceLabel: string
+    copySummary: string
+    copiedSummary: string
+    openEmail: string
+    newRequest: string
+  }
 }
 
 export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
@@ -445,6 +528,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       requestQuote: 'Request a quote',
       resetFilters: 'Reset filters',
       noResults: 'No matching catalog items found. Try another search or clear filters.',
+      viewSpecs: 'View specs',
     },
     categories: {
       all: 'All',
@@ -499,6 +583,36 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
         photoLabel: 'Finishing and quality inspection',
       },
     ],
+    heroQuickQuote: {
+      needQuoteLabel: 'Need a quote?',
+      replyTimeLabel: 'We reply within 2 hours',
+      cardTitle: 'Start your quote',
+      stepPrefix: 'Step',
+      stepOfLabel: 'of 3',
+      step1Legend: 'What do you need? Select one or more.',
+      step1Hint: 'Quantities and options come on the next steps.',
+      step2Legend: 'Select target batch size & branding:',
+      qtyLabel: 'Estimated batch quantity',
+      step2Hint: 'MOQ starts from 200–300 pcs per color.',
+      step3Legend: 'Where should we send your factory quote?',
+      nextLabel: 'Next',
+      backLabel: 'Back',
+      submitLabel: 'Send',
+      sentTitle: 'Quick quote sent',
+      sentText: 'Our export manager will send pricing & sample options shortly.',
+      startOverLabel: 'New quote',
+      fullQuoteLabel: 'Open full calculator',
+      qtyOptions: ['200–500 pcs', '500–1,500 pcs', '1,500–5,000 pcs', '5,000+ pcs'],
+      tickerItems: [
+        'MOQ from 200 pcs',
+        'Samples in 7–10 days',
+        'Reply within 2 hours',
+        'Private label & OEM',
+        'Export-ready packing',
+        'Quality checks at every stage',
+        'Custom labels and hang tags',
+      ],
+    },
     trustItems: [
       {
         title: 'Private label & OEM',
@@ -601,6 +715,85 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       privacy: 'Privacy policy',
       terms: 'Terms',
     },
+    colorNames: {
+      '#0B1220': 'Black',
+      '#1C3D32': 'Forest Green',
+      '#1E293B': 'Charcoal',
+      '#1F4FD8': 'Royal Blue',
+      '#2F6BFF': 'Cobalt Blue',
+      '#334155': 'Graphite',
+      '#3B4252': 'Slate',
+      '#475569': 'Steel Grey',
+      '#64748B': 'Cool Grey',
+      '#7C8598': 'Ash Grey',
+      '#93C5FD': 'Sky Blue',
+      '#94A3B8': 'Silver Grey',
+      '#CBD5E1': 'Heather Grey',
+      '#E2E8F0': 'Off-White',
+      '#F5F7FA': 'White',
+    },
+    savedPage: {
+      subtitleSuffix: 'you marked with a heart.',
+      addAllToQuote: 'Add all to quote list',
+      copyLink: 'Copy link',
+      copiedLink: 'Link copied',
+      clearAll: 'Clear all',
+      emptyTitle: 'No saved products yet',
+      emptySubtitle: 'Tap the heart on any product to save it here.',
+      browseCatalog: 'Browse catalog',
+      popularTitle: 'Popular right now',
+      accountTitle: 'Keep your saved products on every device',
+      accountSubtitle:
+        'Log in or create an account. Saved products now live only in this browser.',
+      createAccount: 'Create account',
+      logIn: 'Log in',
+      accountNotice:
+        'Account sync is coming soon. Your saved items stay safely stored in this browser.',
+    },
+    quotePage: {
+      subtitleSuffix: 'Set quantities and options, then send one request for all of them.',
+      generalSubtitle:
+        'Send your wholesale requirements without selecting models yet. Our team will recommend fabrics and pricing.',
+      colorLabel: 'Color',
+      sizesLabel: 'Sizes',
+      addItemNote: '+ Add a note for this item',
+      hideItemNote: '− Hide item note',
+      itemNotePlaceholder: 'Print placement, custom trim, fabric shade...',
+      continueBrowsing: '← Continue browsing',
+      clearList: 'Clear list',
+      summaryTitle: 'Request summary',
+      productsLabel: 'Products',
+      totalPiecesLabel: 'Total pieces',
+      estimatedTotalLabel: 'Est. total from',
+      nameLabel: 'Name',
+      companyLabel: 'Company',
+      emailLabel: 'Work email',
+      emailPlaceholder: 'name@company.com',
+      phoneLabel: 'Phone (optional)',
+      deliveryDateLabel: 'Target delivery date',
+      messageLabel: 'Message',
+      messagePlaceholder: 'Anything we should know',
+      consentLabel: 'I agree to be contacted about this request.',
+      sendRequest: 'Send request',
+      downloadPdf: 'Download PDF',
+      replyFootnote: 'We reply after reviewing your list. Within 2 hours',
+      emptyTitle: 'Your quote list is empty',
+      emptySubtitle: 'Add products from the catalog to request one quote for all of them.',
+      browseCatalog: 'Browse catalog',
+      requestWithoutProducts: 'Request a quote without products',
+      youMayAlsoAdd: 'You may also add',
+      popularTitle: 'Popular right now',
+      decreaseQty: 'Decrease quantity',
+      increaseQty: 'Increase quantity',
+      qtyForPrefix: 'Quantity for',
+      sentTitle: 'Quote request prepared',
+      sentText: 'Thank you! Our export team will reply to',
+      referenceLabel: 'Ref',
+      copySummary: 'Copy summary',
+      copiedSummary: 'Copied',
+      openEmail: 'Open in email app',
+      newRequest: 'Start a new quote',
+    },
   },
   ru: {
     common: {
@@ -643,6 +836,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       requestQuote: 'Запросить расчёт',
       resetFilters: 'Сбросить фильтры',
       noResults: 'Ничего не найдено. Попробуйте другой запрос или сбросьте фильтры.',
+      viewSpecs: 'Характеристики',
     },
     categories: {
       all: 'Все',
@@ -671,7 +865,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
     heroSlides: [
       {
         badge: 'Оптовый трикотаж · Ташкент',
-        headline: 'Трикотаж для вашего бренда, сделано в Ташкенте.',
+        headline: 'Трикотаж для вашего бренда, сделано в Ташкентe.',
         subtitle:
           'Изучайте каталог, выбирайте ткани и параметры, и отправляйте запрос на расчёт партии.',
         primaryCta: 'Открыть каталог',
@@ -697,6 +891,36 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
         photoLabel: 'Контроль качества и отделка',
       },
     ],
+    heroQuickQuote: {
+      needQuoteLabel: 'Нужен расчёт?',
+      replyTimeLabel: 'Ответим за 2 часа',
+      cardTitle: 'Начните расчёт заказа',
+      stepPrefix: 'Шаг',
+      stepOfLabel: 'из 3',
+      step1Legend: 'Что вам нужно? Выберите один или несколько вариантов.',
+      step1Hint: 'Тираж и опции выбираются на следующих шагах.',
+      step2Legend: 'Выберите ориентировочный тираж и брендирование:',
+      qtyLabel: 'Примерный объём партии',
+      step2Hint: 'MOQ от 200–300 шт. на цвет.',
+      step3Legend: 'Куда отправить фабричное предложение?',
+      nextLabel: 'Далее',
+      backLabel: 'Назад',
+      submitLabel: 'Отправить',
+      sentTitle: 'Быстрый расчёт отправлен',
+      sentText: 'Экспортный менеджер скоро пришлёт прайс и варианты образцов.',
+      startOverLabel: 'Новый расчёт',
+      fullQuoteLabel: 'Открыть полный калькулятор',
+      qtyOptions: ['200–500 шт.', '500–1 500 шт.', '1 500–5 000 шт.', '5 000+ шт.'],
+      tickerItems: [
+        'MOQ от 200 шт.',
+        'Образцы за 7–10 дней',
+        'Ответ за 2 часа',
+        'Private label и OEM',
+        'Экспортная упаковка',
+        'Контроль на каждом этапе',
+        'Свои бирки и ярлыки',
+      ],
+    },
     trustItems: [
       {
         title: 'Private label и OEM',
@@ -799,6 +1023,85 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       privacy: 'Конфиденциальность',
       terms: 'Условия',
     },
+    colorNames: {
+      '#0B1220': 'Чёрный',
+      '#1C3D32': 'Тёмно-зелёный',
+      '#1E293B': 'Графит',
+      '#1F4FD8': 'Королевский синий',
+      '#2F6BFF': 'Кобальт',
+      '#334155': 'Тёмно-серый',
+      '#3B4252': 'Сланцевый',
+      '#475569': 'Стальной',
+      '#64748B': 'Серый',
+      '#7C8598': 'Пепельный',
+      '#93C5FD': 'Небесный',
+      '#94A3B8': 'Серебристый',
+      '#CBD5E1': 'Меланж',
+      '#E2E8F0': 'Молочный',
+      '#F5F7FA': 'Белый',
+    },
+    savedPage: {
+      subtitleSuffix: 'отмеченных сердечком.',
+      addAllToQuote: 'Добавить все в расчёт',
+      copyLink: 'Копировать ссылку',
+      copiedLink: 'Ссылка скопирована',
+      clearAll: 'Очистить всё',
+      emptyTitle: 'В избранном пока пусто',
+      emptySubtitle: 'Нажмите на сердечко на любой карточке, чтобы сохранить её здесь.',
+      browseCatalog: 'Перейти в каталог',
+      popularTitle: 'Сейчас популярно',
+      accountTitle: 'Сохраняйте избранное на всех устройствах',
+      accountSubtitle:
+        'Войдите или создайте аккаунт. Сейчас избранные модели хранятся только в этом браузере.',
+      createAccount: 'Создать аккаунт',
+      logIn: 'Войти',
+      accountNotice:
+        'Синхронизация аккаунта скоро появится. Пока ваши модели надёжно сохраняются в этом браузере.',
+    },
+    quotePage: {
+      subtitleSuffix: 'Укажите тираж и параметры, чтобы отправить один общий запрос.',
+      generalSubtitle:
+        'Опишите требования для оптового заказа без выбора моделей — мы подберём ткани и расчёт.',
+      colorLabel: 'Цвет',
+      sizesLabel: 'Размеры',
+      addItemNote: '+ Добавить заметку к модели',
+      hideItemNote: '− Скрыть заметку',
+      itemNotePlaceholder: 'Печать, фурнитура, оттенок ткани...',
+      continueBrowsing: '← Вернуться в каталог',
+      clearList: 'Очистить список',
+      summaryTitle: 'Сводка запроса',
+      productsLabel: 'Модели',
+      totalPiecesLabel: 'Всего штук',
+      estimatedTotalLabel: 'Оценка от',
+      nameLabel: 'Имя',
+      companyLabel: 'Компания',
+      emailLabel: 'Рабочий email',
+      emailPlaceholder: 'name@company.com',
+      phoneLabel: 'Телефон (необязательно)',
+      deliveryDateLabel: 'Желаемая дата поставки',
+      messageLabel: 'Сообщение',
+      messagePlaceholder: 'Всё, что нам важно знать',
+      consentLabel: 'Согласен на связь по этому запросу.',
+      sendRequest: 'Отправить запрос',
+      downloadPdf: 'Скачать PDF',
+      replyFootnote: 'Ответим после проверки списка. В течение 2 часов',
+      emptyTitle: 'Ваш список расчёта пуст',
+      emptySubtitle: 'Добавьте модели из каталога, чтобы запросить один общий расчёт.',
+      browseCatalog: 'Перейти в каталог',
+      requestWithoutProducts: 'Запросить расчёт без моделей',
+      youMayAlsoAdd: 'Вы также можете добавить',
+      popularTitle: 'Сейчас популярно',
+      decreaseQty: 'Уменьшить количество',
+      increaseQty: 'Увеличить количество',
+      qtyForPrefix: 'Количество для',
+      sentTitle: 'Запрос подготовлен',
+      sentText: 'Спасибо! Экспортный отдел ответит на адрес',
+      referenceLabel: 'Номер',
+      copySummary: 'Скопировать заявку',
+      copiedSummary: 'Скопировано',
+      openEmail: 'Открыть в почте',
+      newRequest: 'Новый запрос',
+    },
   },
   uz: {
     common: {
@@ -841,6 +1144,7 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       requestQuote: 'Narx so‘rash',
       resetFilters: 'Filtrlarni tozalash',
       noResults: 'Mos mahsulot topilmadi. Boshqa so‘z kiriting yoki filtrlarni tozalang.',
+      viewSpecs: 'Xususiyatlar',
     },
     categories: {
       all: 'Barchasi',
@@ -895,6 +1199,36 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
         photoLabel: 'Pardozlash va sifat nazorati',
       },
     ],
+    heroQuickQuote: {
+      needQuoteLabel: 'Narx so‘rovi kerakmi?',
+      replyTimeLabel: '2 soat ichida javob beramiz',
+      cardTitle: 'Buyurtma hisobini boshlang',
+      stepPrefix: 'Bosqich',
+      stepOfLabel: '/ 3',
+      step1Legend: 'Nimalar kerak? Bir yoki bir nechta modelni tanlang.',
+      step1Hint: 'Soni va qo‘shimcha parametrlar keyingi bosqichlarda.',
+      step2Legend: 'Partiya hajmi va brending turini tanlang:',
+      qtyLabel: 'Taxminiy buyurtma soni',
+      step2Hint: 'Minimal buyurtma bitta rang uchun 200–300 donadan.',
+      step3Legend: 'Taklifni qayerga yuboraylik?',
+      nextLabel: 'Keyingi',
+      backLabel: 'Orqaga',
+      submitLabel: 'Yuborish',
+      sentTitle: 'Tezkor so‘rov yuborildi',
+      sentText: 'Eksport menejerimiz tez orada narxlar va namuna shartlarini yuboradi.',
+      startOverLabel: 'Yangi so‘rov',
+      fullQuoteLabel: 'To‘liq kalkulyator',
+      qtyOptions: ['200–500 dona', '500–1 500 dona', '1 500–5 000 dona', '5 000+ dona'],
+      tickerItems: [
+        'MOQ 200 donadan',
+        'Namunalar 7–10 kunda',
+        '2 soat ichida javob',
+        'Private label va OEM',
+        'Eksportbop qadoqlash',
+        'Har bosqichda sifat nazorati',
+        'Maxsus yorliq va birkalar',
+      ],
+    },
     trustItems: [
       {
         title: 'Private label va OEM',
@@ -996,6 +1330,85 @@ export const CATALOG_COPY: Record<Locale, CatalogCopy> = {
       copyright: '© 2026 Logo Tekstil. Barcha huquqlar himoyalangan.',
       privacy: 'Maxfiylik siyosati',
       terms: 'Shartlar',
+    },
+    colorNames: {
+      '#0B1220': 'Qora',
+      '#1C3D32': 'To‘q yashil',
+      '#1E293B': 'Grafit',
+      '#1F4FD8': 'Qirollik ko‘k',
+      '#2F6BFF': 'Kobalt ko‘k',
+      '#334155': 'To‘q kulrang',
+      '#3B4252': 'Slanets',
+      '#475569': 'Po‘lat kulrang',
+      '#64748B': 'Kulrang',
+      '#7C8598': 'Kulrang (och)',
+      '#93C5FD': 'Havo rang',
+      '#94A3B8': 'Kumush kulrang',
+      '#CBD5E1': 'Melanj',
+      '#E2E8F0': 'Sut rang',
+      '#F5F7FA': 'Oq',
+    },
+    savedPage: {
+      subtitleSuffix: '— yurakcha bilan belgilangan.',
+      addAllToQuote: 'Barchasini so‘rovga qo‘shish',
+      copyLink: 'Havolani nusxalash',
+      copiedLink: 'Havola nusxalandi',
+      clearAll: 'Barchasini tozalash',
+      emptyTitle: 'Saqlangan mahsulotlar yo‘q',
+      emptySubtitle: 'Mahsulotni shu yerga saqlash uchun uning yurakcha tugmasini bosing.',
+      browseCatalog: 'Katalogni ko‘rish',
+      popularTitle: 'Hozir ommabop',
+      accountTitle: 'Saqlanganlarni barcha qurilmalarda ko‘ring',
+      accountSubtitle:
+        'Tizimga kiring yoki akkaunt yarating. Hozircha saqlanganlar faqat shu brauzerda saqlanadi.',
+      createAccount: 'Akkaunt yaratish',
+      logIn: 'Kirish',
+      accountNotice:
+        'Akkaunt sinxronizatsiyasi tez orada qo‘shiladi. Hozircha tanlangan modellar shu brauzerda saqlanadi.',
+    },
+    quotePage: {
+      subtitleSuffix: 'Soni va parametrlarni belgilang hamda barchasi uchun bitta so‘rov yuboring.',
+      generalSubtitle:
+        'Model tanlamasdan ulgurji talablaringizni yuboring — biz mato va narx bo‘yicha taklif beramiz.',
+      colorLabel: 'Rang',
+      sizesLabel: 'O‘lchamlar',
+      addItemNote: '+ Ushbu model uchun izoh qo‘shish',
+      hideItemNote: '− Izohni yashirish',
+      itemNotePlaceholder: 'Bosma joyi, maxsus furnitura, rang tusi...',
+      continueBrowsing: '← Katalogga qaytish',
+      clearList: 'Ro‘yxatni tozalash',
+      summaryTitle: 'So‘rov xulosasi',
+      productsLabel: 'Modellar',
+      totalPiecesLabel: 'Jami dona',
+      estimatedTotalLabel: 'Taxminiy summa',
+      nameLabel: 'Ism',
+      companyLabel: 'Kompaniya',
+      emailLabel: 'Ishchi email',
+      emailPlaceholder: 'name@company.com',
+      phoneLabel: 'Telefon (ixtiyoriy)',
+      deliveryDateLabel: 'Kutilayotgan yetkazib berish sanasi',
+      messageLabel: 'Xabar',
+      messagePlaceholder: 'Biz bilishimiz kerak bo‘lgan qo‘shimcha talablar',
+      consentLabel: 'Ushbu so‘rov bo‘yicha men bilan bog‘lanishlariga roziman.',
+      sendRequest: 'So‘rov yuborish',
+      downloadPdf: 'PDF yuklab olish',
+      replyFootnote: 'Ro‘yxatingizni ko‘rib chiqib javob beramiz. 2 soat ichida',
+      emptyTitle: 'So‘rov ro‘yxatingiz bo‘sh',
+      emptySubtitle: 'Barchasi uchun bitta narx so‘rash maqsadida katalogdan mahsulot qo‘shing.',
+      browseCatalog: 'Katalogni ko‘rish',
+      requestWithoutProducts: 'Mahsulotlarsiz narx so‘rash',
+      youMayAlsoAdd: 'Yana qo‘shishingiz mumkin',
+      popularTitle: 'Hozir ommabop',
+      decreaseQty: 'Miqdorni kamaytirish',
+      increaseQty: 'Miqdorni oshirish',
+      qtyForPrefix: 'Miqdor:',
+      sentTitle: 'Narx so‘rovi tayyorlandi',
+      sentText: 'Rahmat! Eksport bo‘limimiz ushbu manzilga javob yuboradi:',
+      referenceLabel: 'Raqam',
+      copySummary: 'Matnni nusxalash',
+      copiedSummary: 'Nusxalandi',
+      openEmail: 'Email orqali yuborish',
+      newRequest: 'Yangi so‘rov boshlash',
     },
   },
 }

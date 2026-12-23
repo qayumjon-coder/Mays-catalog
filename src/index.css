@@ -58,6 +58,10 @@
     radial-gradient(circle at 88% 15%, rgba(47, 107, 255, 0.55) 0%, rgba(47, 107, 255, 0) 55%),
     radial-gradient(circle at 5% 100%, rgba(107, 155, 255, 0.22) 0%, rgba(107, 155, 255, 0) 45%),
     #0D1220;
+  --hero-section-bg:
+    radial-gradient(circle at 88% 12%, rgba(47, 107, 255, 0.55) 0%, rgba(47, 107, 255, 0) 55%),
+    radial-gradient(circle at 5% 100%, rgba(107, 155, 255, 0.22) 0%, rgba(107, 155, 255, 0) 45%),
+    #0D1220;
   --icon-chip-bg: #14244A;
   --cat-tops-bg: #14244A;
   --cat-alt-bg: #151B2E;
@@ -98,6 +102,10 @@
       radial-gradient(circle at 88% 15%, rgba(47, 107, 255, 0.55) 0%, rgba(47, 107, 255, 0) 55%),
       radial-gradient(circle at 5% 100%, rgba(107, 155, 255, 0.22) 0%, rgba(107, 155, 255, 0) 45%),
       #0D1220;
+    --hero-section-bg:
+      radial-gradient(circle at 88% 12%, rgba(47, 107, 255, 0.55) 0%, rgba(47, 107, 255, 0) 55%),
+      radial-gradient(circle at 5% 100%, rgba(107, 155, 255, 0.22) 0%, rgba(107, 155, 255, 0) 45%),
+      #0D1220;
     --icon-chip-bg: #14244A;
     --cat-tops-bg: #14244A;
     --cat-alt-bg: #151B2E;
@@ -136,6 +144,7 @@
     --lang-active-bg: #FFFFFF;
     --lang-active-shadow: 2px 2px 10px -2px rgba(0, 0, 0, 0.13);
     --hero-bg: linear-gradient(115deg, #2F6BFF 0%, #1F4FD8 45%, #0B1220 100%);
+    --hero-section-bg: linear-gradient(120deg, #2F6BFF 0%, #2347D6 55%, #14308F 100%);
     --icon-chip-bg: #DDE8FF;
     --cat-tops-bg: #DDE8FF;
     --cat-alt-bg: #E9EEF9;
@@ -204,12 +213,12 @@ body {
 }
 
 section[id] {
-  scroll-margin-top: 138px;
+  scroll-margin-top: 188px;
 }
 
 @media (min-width: 1024px) {
   section[id] {
-    scroll-margin-top: 96px;
+    scroll-margin-top: 144px;
   }
 }
 
@@ -440,5 +449,59 @@ dialog::backdrop {
     will-change: transform, opacity;
     transform-origin: center;
     animation: cta-star-light-trace 10s linear infinite;
+  }
+}
+
+/* Hero Bottom Capability Ticker */
+@keyframes hero-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-marquee-track {
+    animation: hero-marquee-scroll 34s linear infinite;
+  }
+
+  .hero-marquee-wrap:hover .hero-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Custom ColorSelect dropdown animation */
+@keyframes color-select-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .color-select-menu {
+    transform-origin: top center;
+    animation: color-select-enter 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+/* Print styles for Download PDF on Quote list page */
+@media print {
+  header,
+  footer,
+  .sticky,
+  [aria-label="Breadcrumb"],
+  button {
+    box-shadow: none !important;
+  }
+
+  .sticky {
+    position: static !important;
   }
 }

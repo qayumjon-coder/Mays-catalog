@@ -54,7 +54,7 @@ export function TrustStrip() {
   return (
     <section
       id="trust-strip"
-      className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-16 sm:pb-[88px]"
+      className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pt-2 pb-12 sm:pb-16"
     >
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {copy.trustItems.map((item, idx) => (

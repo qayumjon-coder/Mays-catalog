@@ -22,35 +22,95 @@ import { PromoBanner } from './components/PromoBanner'
 import { FabricsSection } from './components/FabricsSection'
 import { Footer } from './components/Footer'
 import { ProductDetailDialog } from './components/ProductDetailDialog'
-import { SavedProductsDialog } from './components/SavedProductsDialog'
-import { QuoteListDialog, type QuoteListItem } from './components/QuoteListDialog'
+import { SavedProductsPage } from './components/SavedProductsPage'
+import {
+  QuoteListPage,
+  type QuoteEntry,
+  type QuotePageItem,
+} from './components/QuoteListPage'
+
+type ActivePage = 'home' | 'saved' | 'quote'
 
 const SAVED_STORAGE_KEY = 'mays-catalog-saved'
 const QUOTE_STORAGE_KEY = 'mays-catalog-quote'
 
+function parseHashRoute(): { page: ActivePage; sharedSavedIds: string[] } {
+  if (typeof window === 'undefined') return { page: 'home', sharedSavedIds: [] }
+  const hash = window.location.hash || ''
+  if (hash.startsWith('#saved')) {
+    const queryPart = hash.split('?')[1] ?? ''
+    const params = new URLSearchParams(queryPart)
+    const itemsRaw = params.get('items') ?? ''
+    const validIds = new Set(CATALOG_PRODUCTS.map((p) => p.id))
+    const sharedSavedIds = itemsRaw
+      .split(',')
+      .map((s) => s.trim())
+      .filter((id) => validIds.has(id))
+    return { page: 'saved', sharedSavedIds }
+  }
+  if (hash.startsWith('#quote')) {
+    return { page: 'quote', sharedSavedIds: [] }
+  }
+  return { page: 'home', sharedSavedIds: [] }
+}
+
 function loadStoredIds(): string[] {
+  const { sharedSavedIds } = parseHashRoute()
+  let stored: string[] = []
   try {
     const raw = localStorage.getItem(SAVED_STORAGE_KEY)
     const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
+    stored = Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : []
   } catch {
-    return []
+    stored = []
+  }
+  if (sharedSavedIds.length > 0) {
+    return Array.from(new Set([...stored, ...sharedSavedIds]))
+  }
+  return stored
+}
+
+function createDefaultQuoteEntry(productId: string, qtyOverride?: number): QuoteEntry {
+  const product = CATALOG_PRODUCTS.find((item) => item.id === productId)
+  return {
+    id: productId,
+    qty: qtyOverride ?? product?.moq ?? 200,
+    color: product?.colorSwatches[0] ?? '#0B1220',
+    sizes: ['M', 'L'],
+    note: '',
   }
 }
 
-function loadStoredQuotes(): Array<{ id: string; qty: number }> {
+function loadStoredQuotes(): QuoteEntry[] {
   try {
     const raw = localStorage.getItem(QUOTE_STORAGE_KEY)
     const parsed = raw ? JSON.parse(raw) : []
     if (!Array.isArray(parsed)) return []
-    return parsed.filter(
-      (entry): entry is { id: string; qty: number } =>
-        typeof entry === 'object' &&
-        entry !== null &&
-        typeof entry.id === 'string' &&
-        typeof entry.qty === 'number' &&
-        entry.qty > 0,
-    )
+    const validIds = new Set(CATALOG_PRODUCTS.map((p) => p.id))
+    return parsed
+      .filter(
+        (entry): entry is Partial<QuoteEntry> & { id: string; qty: number } =>
+          typeof entry === 'object' &&
+          entry !== null &&
+          typeof entry.id === 'string' &&
+          validIds.has(entry.id) &&
+          typeof entry.qty === 'number' &&
+          entry.qty > 0,
+      )
+      .map((entry) => {
+        const defaults = createDefaultQuoteEntry(entry.id, entry.qty)
+        return {
+          id: entry.id,
+          qty: entry.qty,
+          color: typeof entry.color === 'string' ? entry.color : defaults.color,
+          sizes: Array.isArray(entry.sizes)
+            ? entry.sizes.filter((s): s is string => typeof s === 'string')
+            : defaults.sizes,
+          note: typeof entry.note === 'string' ? entry.note : '',
+        }
+      })
   } catch {
     return []
   }
@@ -68,11 +128,32 @@ function AppShell() {
   const [showAllProducts, setShowAllProducts] = useState(false)
 
   const [savedIds, setSavedIds] = useState<string[]>(loadStoredIds)
-  const [quoteEntries, setQuoteEntries] = useState<Array<{ id: string; qty: number }>>(loadStoredQuotes)
+  const [quoteEntries, setQuoteEntries] = useState<QuoteEntry[]>(loadStoredQuotes)
 
+  const [activePage, setActivePage] = useState<ActivePage>(() => parseHashRoute().page)
   const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(null)
-  const [isSavedOpen, setIsSavedOpen] = useState(false)
-  const [isQuoteOpen, setIsQuoteOpen] = useState(false)
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const { page, sharedSavedIds } = parseHashRoute()
+      setActivePage(page)
+      if (sharedSavedIds.length > 0) {
+        setSavedIds((prev) => Array.from(new Set([...prev, ...sharedSavedIds])))
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  const navigateTo = useCallback((page: ActivePage) => {
+    setActivePage(page)
+    const targetHash = page === 'home' ? '' : `#${page}`
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash || window.location.pathname)
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
 
   useEffect(() => {
     try {
@@ -98,17 +179,25 @@ function AppShell() {
     [savedSet],
   )
 
-  const quoteItems = useMemo<QuoteListItem[]>(() => {
+  const quoteItems = useMemo<QuotePageItem[]>(() => {
     return quoteEntries
       .map((entry) => {
         const product = CATALOG_PRODUCTS.find((item) => item.id === entry.id)
-        return product ? { product, qty: entry.qty } : null
+        return product ? { product, entry } : null
       })
-      .filter((item): item is QuoteListItem => item !== null)
+      .filter((item): item is QuotePageItem => item !== null)
   }, [quoteEntries])
 
+  const suggestedForQuote = useMemo(
+    () =>
+      CATALOG_PRODUCTS.filter((product) => !quoteIdSet.has(product.id)).slice(0, 4),
+    [quoteIdSet],
+  )
+
   const scrollToCatalog = useCallback(() => {
-    catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    window.requestAnimationFrame(() => {
+      catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
   }, [])
 
   const scrollToTop = useCallback(() => {
@@ -121,14 +210,51 @@ function AppShell() {
     )
   }, [])
 
+  const handleClearSaved = useCallback(() => {
+    setSavedIds([])
+  }, [])
+
   const handleToggleQuote = useCallback((productId: string) => {
-    const product = CATALOG_PRODUCTS.find((item) => item.id === productId)
-    const defaultQty = product?.moq ?? 200
     setQuoteEntries((prev) => {
       const existing = prev.find((item) => item.id === productId)
       if (existing) return prev.filter((item) => item.id !== productId)
-      return [...prev, { id: productId, qty: defaultQty }]
+      return [...prev, createDefaultQuoteEntry(productId)]
     })
+  }, [])
+
+  const handleAddAllToQuote = useCallback((productIds: string[]) => {
+    setQuoteEntries((prev) => {
+      const existingIds = new Set(prev.map((item) => item.id))
+      const additions = productIds
+        .filter((id) => !existingIds.has(id))
+        .map((id) => createDefaultQuoteEntry(id))
+      return additions.length > 0 ? [...prev, ...additions] : prev
+    })
+  }, [])
+
+  const handleSetQuoteColor = useCallback((productId: string, color: string) => {
+    setQuoteEntries((prev) =>
+      prev.map((item) => (item.id === productId ? { ...item, color } : item)),
+    )
+  }, [])
+
+  const handleToggleQuoteSize = useCallback((productId: string, size: string) => {
+    setQuoteEntries((prev) =>
+      prev.map((item) => {
+        if (item.id !== productId) return item
+        const has = item.sizes.includes(size)
+        return {
+          ...item,
+          sizes: has ? item.sizes.filter((s) => s !== size) : [...item.sizes, size],
+        }
+      }),
+    )
+  }, [])
+
+  const handleSetQuoteNote = useCallback((productId: string, note: string) => {
+    setQuoteEntries((prev) =>
+      prev.map((item) => (item.id === productId ? { ...item, note } : item)),
+    )
   }, [])
 
   const handleUpdateQuoteQty = useCallback((productId: string, delta: number) => {
@@ -162,6 +288,22 @@ function AppShell() {
     setQuoteEntries([])
   }, [])
 
+  const goToCatalogFromAnywhere = useCallback(
+    (setup: () => void) => {
+      setup()
+      if (activePage !== 'home') {
+        setActivePage('home')
+        if (window.location.hash) {
+          window.history.pushState(null, '', window.location.pathname)
+        }
+        window.setTimeout(() => scrollToCatalog(), 60)
+      } else {
+        scrollToCatalog()
+      }
+    },
+    [activePage, scrollToCatalog],
+  )
+
   const handleResetFilters = useCallback(() => {
     setSearchQuery('')
     setActiveCategory('all')
@@ -169,60 +311,76 @@ function AppShell() {
     setActiveFabric(null)
     setActiveQuickTag(null)
     setShowAllProducts(false)
-  }, [])
+    if (activePage !== 'home') {
+      navigateTo('home')
+    }
+  }, [activePage, navigateTo])
 
   const handleShowAllProducts = useCallback(() => {
-    setSearchQuery('')
-    setActiveCategory('all')
-    setActiveSubCategory(null)
-    setActiveFabric(null)
-    setActiveQuickTag(null)
-    setShowAllProducts(true)
-    scrollToCatalog()
-  }, [scrollToCatalog])
+    goToCatalogFromAnywhere(() => {
+      setSearchQuery('')
+      setActiveCategory('all')
+      setActiveSubCategory(null)
+      setActiveFabric(null)
+      setActiveQuickTag(null)
+      setShowAllProducts(true)
+    })
+  }, [goToCatalogFromAnywhere])
 
   const handleSelectCategory = useCallback(
     (category: CategoryKey) => {
-      setActiveCategory(category)
-      setActiveSubCategory(null)
-      setActiveQuickTag(null)
-      setShowAllProducts(true)
-      scrollToCatalog()
+      goToCatalogFromAnywhere(() => {
+        setActiveCategory(category)
+        setActiveSubCategory(null)
+        setActiveQuickTag(null)
+        setShowAllProducts(true)
+      })
     },
-    [scrollToCatalog],
+    [goToCatalogFromAnywhere],
   )
 
   const handleSelectSubCategory = useCallback(
     (sub: SubCategoryKey | null) => {
-      setActiveSubCategory(sub)
-      setActiveCategory('all')
-      setActiveQuickTag(null)
-      setShowAllProducts(Boolean(sub))
-      if (sub) scrollToCatalog()
+      if (!sub) {
+        setActiveSubCategory(null)
+        return
+      }
+      goToCatalogFromAnywhere(() => {
+        setActiveSubCategory(sub)
+        setActiveCategory('all')
+        setActiveQuickTag(null)
+        setShowAllProducts(true)
+      })
     },
-    [scrollToCatalog],
+    [goToCatalogFromAnywhere],
   )
 
   const handleSelectFabric = useCallback(
     (fabric: FabricKey | null) => {
       setActiveFabric(fabric)
       if (fabric) {
-        setShowAllProducts(true)
-        scrollToCatalog()
+        goToCatalogFromAnywhere(() => {
+          setShowAllProducts(true)
+        })
       }
     },
-    [scrollToCatalog],
+    [goToCatalogFromAnywhere],
   )
 
   const handleSelectQuickTag = useCallback(
     (tag: QuickTagFilter | null) => {
-      setActiveQuickTag(tag)
-      setActiveCategory('all')
-      setActiveSubCategory(null)
-      setShowAllProducts(Boolean(tag))
-      if (tag) scrollToCatalog()
+      if (!tag) {
+        setActiveQuickTag(null)
+        return
+      }
+      goToCatalogFromAnywhere(() => {
+        setActiveQuickTag(tag)
+        setActiveCategory('all')
+        setActiveSubCategory(null)
+        setShowAllProducts(true)
+      })
     },
-    [scrollToCatalog],
+    [goToCatalogFromAnywhere],
   )
 
   const hasFilters = Boolean(
@@ -301,8 +459,15 @@ function AppShell() {
         searchQuery={searchQuery}
         onSearchChange={(val) => {
           setSearchQuery(val)
-          if (val.trim()) setShowAllProducts(true)
+          if (val.trim()) {
+            setShowAllProducts(true)
+            if (activePage !== 'home') {
+              navigateTo('home')
+              window.setTimeout(() => scrollToCatalog(), 60)
+            }
+          }
         }}
+        activePage={activePage}
         activeSubCategory={activeSubCategory}
         activeQuickTag={activeQuickTag}
         onSelectSubCategory={handleSelectSubCategory}
@@ -311,17 +476,62 @@ function AppShell() {
         onResetAll={handleResetFilters}
         savedCount={savedProducts.length}
         quoteCount={quoteItems.length}
-        onOpenSaved={() => setIsSavedOpen(true)}
-        onOpenQuoteList={() => setIsQuoteOpen(true)}
+        onOpenSaved={() => navigateTo('saved')}
+        onOpenQuoteList={() => navigateTo('quote')}
       />
 
+      {activePage === 'saved' ? (
+        <main className="flex-1">
+          <SavedProductsPage
+            savedProducts={savedProducts}
+            popularProducts={popularProducts}
+            savedIds={savedSet}
+            quoteIds={quoteIdSet}
+            onGoHome={() => navigateTo('home')}
+            onBrowseCatalog={handleShowAllProducts}
+            onToggleSave={handleToggleSave}
+            onToggleQuote={handleToggleQuote}
+            onAddAllToQuote={handleAddAllToQuote}
+            onClearSaved={handleClearSaved}
+            onOpenProduct={setSelectedProduct}
+          />
+        </main>
+      ) : activePage === 'quote' ? (
+        <main className="flex-1">
+          <QuoteListPage
+            items={quoteItems}
+            suggestedProducts={suggestedForQuote}
+            popularProducts={popularProducts}
+            savedIds={savedSet}
+            quoteIds={quoteIdSet}
+            onGoHome={() => navigateTo('home')}
+            onBrowseCatalog={handleShowAllProducts}
+            onUpdateQty={handleUpdateQuoteQty}
+            onSetQty={handleSetQuoteQty}
+            onSetColor={handleSetQuoteColor}
+            onToggleSize={handleToggleQuoteSize}
+            onSetNote={handleSetQuoteNote}
+            onRemoveItem={handleRemoveQuoteItem}
+            onClearItems={handleClearQuote}
+            onToggleSave={handleToggleSave}
+            onToggleQuote={handleToggleQuote}
+            onOpenProduct={setSelectedProduct}
+          />
+        </main>
+      ) : (
       <main className="flex-1">
         <HeroBanner
+          featuredProducts={popularProducts}
+          savedIds={savedSet}
+          quoteIds={quoteIdSet}
           onBrowseCatalog={() => {
             setShowAllProducts(true)
             scrollToCatalog()
           }}
-          onRequestQuote={() => setIsQuoteOpen(true)}
+          onRequestQuote={() => navigateTo('quote')}
+          onToggleSave={handleToggleSave}
+          onAddToQuote={handleToggleQuote}
+          onOpenProduct={setSelectedProduct}
         />
 
         <TrustStrip />
@@ -488,7 +698,7 @@ function AppShell() {
           )}
         </section>
 
-        <PromoBanner onRequestQuote={() => setIsQuoteOpen(true)} />
+        <PromoBanner onRequestQuote={() => navigateTo('quote')} />
 
         <FabricsSection
           activeFabric={activeFabric}
@@ -536,10 +746,11 @@ function AppShell() {
           </div>
         </section>
       </main>
+      )}
 
       <Footer
         onSelectSubCategory={handleSelectSubCategory}
-        onOpenQuoteList={() => setIsQuoteOpen(true)}
+        onOpenQuoteList={() => navigateTo('quote')}
         onScrollTop={scrollToTop}
       />
 
@@ -550,30 +761,6 @@ function AppShell() {
         onClose={() => setSelectedProduct(null)}
         onToggleSave={handleToggleSave}
         onToggleQuote={handleToggleQuote}
-      />
-
-      <SavedProductsDialog
-        isOpen={isSavedOpen}
-        products={savedProducts}
-        quoteIds={quoteIdSet}
-        onClose={() => setIsSavedOpen(false)}
-        onRemoveSaved={handleToggleSave}
-        onToggleQuote={handleToggleQuote}
-        onOpenProduct={setSelectedProduct}
-      />
-
-      <QuoteListDialog
-        isOpen={isQuoteOpen}
-        items={quoteItems}
-        onClose={() => setIsQuoteOpen(false)}
-        onUpdateQty={handleUpdateQuoteQty}
-        onSetQty={handleSetQuoteQty}
-        onRemoveItem={handleRemoveQuoteItem}
-        onClearItems={handleClearQuote}
-        onBrowseCatalog={() => {
-          setIsQuoteOpen(false)
-          handleShowAllProducts()
-        }}
       />
     </div>
   )

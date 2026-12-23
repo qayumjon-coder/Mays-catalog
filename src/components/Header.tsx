@@ -24,6 +24,7 @@ interface HeaderProps {
   onSelectQuickTag: (tag: QuickTagFilter | null) => void
   onShowAllProducts: () => void
   onResetAll: () => void
+  activePage?: 'home' | 'saved' | 'quote'
   savedCount: number
   quoteCount: number
   onOpenSaved: () => void
@@ -45,6 +46,7 @@ export function Header({
   onSelectQuickTag,
   onShowAllProducts,
   onResetAll,
+  activePage = 'home',
   savedCount,
   quoteCount,
   onOpenSaved,
@@ -104,16 +106,8 @@ export function Header({
   }
 
   return (
-    <>
-      <div className="sticky top-0 z-50 px-3 sm:px-4 pt-2.5 sm:pt-3">
-        <header
-          style={{
-            background: 'var(--header-bg)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
-          }}
-          className="w-full max-w-[1200px] mx-auto box-border border border-[var(--border)] rounded-[18px] sm:rounded-[20px] px-2.5 sm:px-4 py-2 sm:py-2.5 flex flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-3"
-        >
+    <div className="sticky top-0 z-50 w-full bg-[var(--bg)] rounded-b-[28px] sm:rounded-b-[40px] pt-2.5 sm:pt-3 pb-2.5 sm:pb-3">
+      <header className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 flex flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-3">
           <a
             href="#top"
             onClick={(e) => {
@@ -216,6 +210,72 @@ export function Header({
                     </button>
                   )
                 })}
+                <div className="my-1 border-t border-[var(--border)]" />
+                <div className="flex flex-wrap gap-1.5 px-1 pt-1">
+                  {(
+                    [
+                      { key: 'new', label: copy.common.newTag },
+                      { key: 'popular', label: copy.common.popularTag },
+                      { key: 'private-label', label: copy.common.privateLabelTag },
+                    ] as const
+                  ).map(({ key, label }) => {
+                    const isActive = activeQuickTag === key
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          onSelectQuickTag(isActive ? null : key)
+                          setIsCatalogOpen(false)
+                        }}
+                        className={`cursor-pointer rounded-[8px] border px-2.5 py-1 text-[12px] font-semibold transition-colors ${
+                          isActive
+                            ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
+                            : 'bg-[var(--surface-subtle)] border-[var(--border)] text-[var(--accent-text)] hover:border-[var(--accent)]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {/* Mobile language selector preserved inside menu */}
+                <div className="sm:hidden mt-2 pt-2 border-t border-[var(--border)] flex justify-center">
+                  <div
+                    role="group"
+                    aria-label={copy.common.languageAriaLabel}
+                    style={{ backgroundColor: 'var(--lang-pill-bg)' }}
+                    className="flex gap-[2px] p-[3px] rounded-[12px]"
+                  >
+                    {LOCALES.map(({ code, label }) => {
+                      const isCurrent = locale === code
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => setLocale(code)}
+                          aria-label={label}
+                          aria-pressed={isCurrent}
+                          style={
+                            isCurrent
+                              ? {
+                                  backgroundColor: 'var(--lang-active-bg)',
+                                  boxShadow: 'var(--lang-active-shadow)',
+                                }
+                              : undefined
+                          }
+                          className={`flex items-center justify-center w-[42px] h-[34px] border-0 rounded-[9px] cursor-pointer p-0 transition-opacity ${
+                            isCurrent ? 'opacity-100' : 'bg-transparent opacity-70'
+                          }`}
+                        >
+                          <FlagIcon locale={code} />
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
               </div>
             )}
           </div>
@@ -300,9 +360,14 @@ export function Header({
             <button
               type="button"
               onClick={onOpenSaved}
+              aria-current={activePage === 'saved' ? 'page' : undefined}
               aria-label={`${copy.common.savedProducts} (${savedCount})`}
               title={copy.common.savedProducts}
-              className="anim-btn relative flex items-center justify-center w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-[12px] border border-[var(--border)] hover:border-[var(--accent)] bg-transparent text-[var(--text)] cursor-pointer p-0 shrink-0"
+              className={`anim-btn relative flex items-center justify-center w-[40px] h-[40px] sm:w-[44px] sm:h-[44px] rounded-[12px] border bg-transparent text-[var(--text)] cursor-pointer p-0 shrink-0 ${
+                activePage === 'saved'
+                  ? 'border-rose-500 ring-2 ring-rose-500/20'
+                  : 'border-[var(--border)] hover:border-[var(--accent)]'
+              }`}
             >
               <Heart
                 className={`h-5 w-5 transition-colors ${
@@ -323,8 +388,11 @@ export function Header({
             <button
               type="button"
               onClick={onOpenQuoteList}
+              aria-current={activePage === 'quote' ? 'page' : undefined}
               aria-label={`${copy.common.quoteList} (${quoteCount})`}
-              className="anim-btn flex items-center gap-2 sm:gap-2.5 h-[40px] sm:h-[44px] box-border px-2 sm:pl-4 sm:pr-2 rounded-[12px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border-0 text-white font-semibold text-[14px] sm:text-[15px] whitespace-nowrap cursor-pointer"
+              className={`anim-btn flex items-center gap-2 h-[40px] sm:h-[44px] box-border px-2 sm:pl-3.5 sm:pr-2 rounded-[12px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border-0 text-white font-semibold text-[14px] sm:text-[15px] whitespace-nowrap cursor-pointer ${
+                activePage === 'quote' ? 'ring-2 ring-[var(--accent)]/40 ring-offset-2 ring-offset-[var(--bg)]' : ''
+              }`}
             >
               <svg
                 width="18"
@@ -339,147 +407,101 @@ export function Header({
               >
                 <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
               </svg>
-              <span className="hidden sm:inline-flex">
-                <StableLabel
-                  values={ALL_LOCALES.map((code) => CATALOG_COPY[code].common.quoteList)}
-                  current={copy.common.quoteList}
-                />
-              </span>
+              <span className="hidden sm:inline">{copy.common.quoteList}</span>
               <span className="flex items-center justify-center min-w-[26px] sm:min-w-[30px] h-[26px] sm:h-[30px] rounded-[8px] bg-white text-[#1F4FD8] text-[13px] sm:text-[14px] font-bold">
                 {quoteCount}
               </span>
             </button>
           </div>
         </header>
-      </div>
 
-      {/* Category pills + mobile language switcher (scrolls naturally, with fade hints) */}
-      <div className="relative w-full max-w-[1200px] mx-auto box-border px-3 sm:px-4 pt-2.5 pb-1">
-        {canScrollLeft && (
-          <div
-            aria-hidden="true"
-            style={{
-              background:
-                'linear-gradient(90deg, var(--bg) 0%, transparent 100%)',
-            }}
-            className="pointer-events-none absolute left-3 sm:left-4 top-2.5 bottom-1 w-8 z-10"
-          />
-        )}
-        {canScrollRight && (
-          <div
-            aria-hidden="true"
-            style={{
-              background:
-                'linear-gradient(270deg, var(--bg) 0%, transparent 100%)',
-            }}
-            className="pointer-events-none absolute right-3 sm:right-4 top-2.5 bottom-1 w-10 z-10"
-          />
-        )}
-
-        <div
-          ref={pillsScrollRef}
-          onScroll={updatePillsFade}
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+        {/* Secondary Categories & Quick Filters Strip */}
+        <nav
+          aria-label={copy.common.catalog}
+          className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 mt-2.5"
         >
-          <div
-            role="group"
-            aria-label={copy.common.languageAriaLabel}
-            style={{ backgroundColor: 'var(--lang-pill-bg)' }}
-            className="flex sm:hidden gap-[2px] p-[3px] rounded-[12px] shrink-0"
-          >
-            {LOCALES.map(({ code, label }) => {
-              const isCurrent = locale === code
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => setLocale(code)}
-                  aria-label={label}
-                  aria-pressed={isCurrent}
-                  style={
-                    isCurrent
-                      ? {
-                          backgroundColor: 'var(--lang-active-bg)',
-                          boxShadow: 'var(--lang-active-shadow)',
-                        }
-                      : undefined
-                  }
-                  className={`flex items-center justify-center w-[38px] h-[34px] border-0 rounded-[9px] cursor-pointer p-0 transition-opacity ${
-                    isCurrent ? 'opacity-100' : 'bg-transparent opacity-70'
-                  }`}
-                >
-                  <FlagIcon locale={code} />
-                </button>
-              )
-            })}
+          <div className="relative border-t border-[var(--border)]/60 pt-2">
+            {canScrollLeft && (
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(90deg, var(--bg) 0%, transparent 100%)',
+                }}
+                className="pointer-events-none absolute -left-4 sm:left-0 top-2 bottom-0 w-7 z-10"
+              />
+            )}
+            {canScrollRight && (
+              <div
+                aria-hidden="true"
+                style={{
+                  background:
+                    'linear-gradient(270deg, var(--bg) 0%, transparent 100%)',
+                }}
+                className="pointer-events-none absolute -right-4 sm:right-0 top-2 bottom-0 w-9 z-10"
+              />
+            )}
+
+            <div
+              ref={pillsScrollRef}
+              onScroll={updatePillsFade}
+              className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar -mx-4 pl-1 pr-4 py-1 -my-1 sm:-mx-3 sm:px-0"
+            >
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                {SUBCATEGORY_KEYS.map((sub) => {
+                  const isActive = activeSubCategory === sub
+                  return (
+                    <button
+                      key={sub}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => onSelectSubCategory(isActive ? null : sub)}
+                      className={`cursor-pointer border-0 text-[13.5px] sm:text-[14px] leading-none px-3 py-2 rounded-[10px] whitespace-nowrap shrink-0 transition-[background-color,color] duration-150 ease-out ${
+                        isActive
+                          ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] font-semibold'
+                          : 'bg-transparent text-[var(--text-secondary)] hover:bg-[var(--surface)] hover:text-[var(--text)] font-medium'
+                      }`}
+                    >
+                      {copy.subCategories[sub]}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <span
+                aria-hidden="true"
+                className="lg:hidden h-4 w-px bg-[var(--border-strong)] mx-1 shrink-0"
+              />
+
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 lg:ml-auto">
+                {(
+                  [
+                    { key: 'new', label: copy.common.newTag },
+                    { key: 'popular', label: copy.common.popularTag },
+                    { key: 'private-label', label: copy.common.privateLabelTag },
+                  ] as const
+                ).map(({ key, label }) => {
+                  const isActive = activeQuickTag === key
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => onSelectQuickTag(isActive ? null : key)}
+                      className={`cursor-pointer border-0 text-[13.5px] sm:text-[14px] leading-none px-3 py-2 rounded-[10px] whitespace-nowrap shrink-0 font-semibold transition-[background-color,color] duration-150 ease-out ${
+                        isActive
+                          ? 'bg-[var(--accent)] text-white'
+                          : 'bg-transparent text-[var(--accent-text)] hover:bg-[var(--icon-chip-bg)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           </div>
-
-          {SUBCATEGORY_KEYS.map((sub) => {
-            const isActive = activeSubCategory === sub
-            return (
-              <button
-                key={sub}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => onSelectSubCategory(isActive ? null : sub)}
-                className={`anim-btn cursor-pointer font-medium text-[14px] px-4 py-2 sm:py-2.5 rounded-[12px] whitespace-nowrap border shrink-0 transition-colors ${
-                  isActive
-                    ? 'bg-[var(--pill-active-bg)] text-[var(--pill-active-text)] border-[var(--pill-active-bg)] font-semibold'
-                    : 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)]'
-                }`}
-              >
-                <StableLabel
-                  values={ALL_LOCALES.map(
-                    (code) => CATALOG_COPY[code].subCategories[sub],
-                  )}
-                  current={copy.subCategories[sub]}
-                />
-              </button>
-            )
-          })}
-
-          {(
-            [
-              {
-                key: 'new',
-                label: copy.common.newTag,
-                values: ALL_LOCALES.map((code) => CATALOG_COPY[code].common.newTag),
-              },
-              {
-                key: 'popular',
-                label: copy.common.popularTag,
-                values: ALL_LOCALES.map(
-                  (code) => CATALOG_COPY[code].common.popularTag,
-                ),
-              },
-              {
-                key: 'private-label',
-                label: copy.common.privateLabelTag,
-                values: ALL_LOCALES.map(
-                  (code) => CATALOG_COPY[code].common.privateLabelTag,
-                ),
-              },
-            ] as const
-          ).map(({ key, label, values }) => {
-            const isActive = activeQuickTag === key
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => onSelectQuickTag(isActive ? null : key)}
-                className={`anim-btn cursor-pointer font-semibold text-[14px] px-4 py-2 sm:py-2.5 rounded-[12px] whitespace-nowrap border shrink-0 transition-colors ${
-                  isActive
-                    ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                    : 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--accent)] text-[var(--accent-text)]'
-                }`}
-              >
-                <StableLabel values={values} current={label} />
-              </button>
-            )
-          })}
-        </div>
+        </nav>
       </div>
-    </>
   )
 }
