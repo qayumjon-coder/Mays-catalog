@@ -7,9 +7,8 @@ import {
   type CategoryKey,
 } from '../data/catalogData'
 import { ProductCard } from './ProductCard'
-
-const STAR_PATH =
-  'M12 0C12.6 7 17 11.4 24 12C17 12.6 12.6 17 12 24C11.4 17 7 12.6 0 12C7 11.4 11.4 7 12 0Z'
+import { Reveal } from './Reveal'
+import { SparkleSection } from './SparkleSection'
 
 interface SavedProductsPageProps {
   savedProducts: CatalogProduct[]
@@ -88,19 +87,7 @@ export function SavedProductsPage({
       {savedProducts.length === 0 ? (
         <>
           {/* Empty State Hero */}
-          <div className="relative z-0 overflow-x-clip">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-0 left-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square -translate-x-1/2 -translate-y-[15%] -rotate-[18deg]"
-            >
-              <path
-                fill="#2F6BFF"
-                style={{ fillOpacity: 'var(--star-fill-opacity)' }}
-                d={STAR_PATH}
-              />
-            </svg>
-
+          <SparkleSection placement="top-left-filled">
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 py-14 sm:pt-14 sm:pb-[72px] text-center">
               <span
                 style={{
@@ -129,28 +116,12 @@ export function SavedProductsPage({
                 </button>
               </div>
             </section>
-          </div>
+          </SparkleSection>
 
           {/* Popular right now */}
-          <div className="relative z-0 overflow-x-clip">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square translate-x-1/2 translate-y-[15%] rotate-[14deg]"
-            >
-              <path
-                fill="none"
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-                style={{
-                  stroke: 'var(--star-stroke-color)',
-                  strokeOpacity: 'var(--star-stroke-opacity)',
-                }}
-                d={STAR_PATH}
-              />
-            </svg>
-
+          <SparkleSection placement="bottom-right-outline">
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-20 sm:pb-24">
+              <Reveal>
               <div className="mb-7">
                 <h2 className="m-0 font-heading font-extrabold text-[clamp(28px,3.4vw,40px)] tracking-[-0.02em] text-[var(--text)]">
                   {sp.popularTitle}
@@ -170,25 +141,14 @@ export function SavedProductsPage({
                   />
                 ))}
               </div>
+              </Reveal>
             </section>
-          </div>
+          </SparkleSection>
         </>
       ) : (
         <>
           {/* Filled Header + Filter Pills */}
-          <div className="relative z-0 overflow-x-clip">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-0 left-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square -translate-x-1/2 -translate-y-[15%] -rotate-[18deg]"
-            >
-              <path
-                fill="#2F6BFF"
-                style={{ fillOpacity: 'var(--star-fill-opacity)' }}
-                d={STAR_PATH}
-              />
-            </svg>
-
+          <SparkleSection placement="top-left-filled">
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pt-2 pb-7">
               <div className="flex flex-wrap gap-5 justify-between items-end">
                 <div>
@@ -259,27 +219,10 @@ export function SavedProductsPage({
                 })}
               </div>
             </section>
-          </div>
+          </SparkleSection>
 
           {/* Saved Grid */}
-          <div className="relative z-0 overflow-x-clip">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square translate-x-1/2 translate-y-[15%] rotate-[14deg]"
-            >
-              <path
-                fill="none"
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-                style={{
-                  stroke: 'var(--star-stroke-color)',
-                  strokeOpacity: 'var(--star-stroke-opacity)',
-                }}
-                d={STAR_PATH}
-              />
-            </svg>
-
+          <SparkleSection placement="bottom-right-outline">
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-[72px]">
               {filteredSaved.length === 0 ? (
                 <div className="rounded-[20px] border border-[var(--border)] bg-[var(--surface)] px-6 py-12 text-center">
@@ -310,7 +253,7 @@ export function SavedProductsPage({
                 </div>
               )}
             </section>
-          </div>
+          </SparkleSection>
 
           {/* Account Sync Promo Banner */}
           <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-20 sm:pb-24">

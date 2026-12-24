@@ -5,6 +5,7 @@ import {
   type SubCategoryKey,
 } from '../data/catalogData'
 import { MaysLogo } from './MaysLogo'
+import { SparkleSection } from './SparkleSection'
 
 interface FooterProps {
   onSelectSubCategory: (sub: SubCategoryKey) => void
@@ -23,129 +24,144 @@ export function Footer({
   const { copy } = useLocale()
 
   return (
-    <div className="mt-auto px-3 sm:px-4 pb-4">
-      <footer
-        id="contact"
-        style={{
-          backgroundColor: 'var(--footer-bg)',
-          borderColor: 'var(--footer-border)',
-        }}
-        className="w-full max-w-[1200px] mx-auto box-border border rounded-[28px] p-6 sm:p-8 text-[var(--text)] relative overflow-hidden"
-      >
-        {/* Top social / collections banner */}
-        <div
-          style={{ background: 'var(--footer-banner-bg)' }}
-          className="relative isolate overflow-hidden flex flex-wrap gap-5 items-center justify-between rounded-[20px] px-6 sm:px-7 py-6 mb-10"
-        >
-          <span
-            aria-hidden="true"
+    <div className="mt-auto">
+      <SparkleSection placement="top-right-filled">
+        <div className="px-3 sm:px-4 pb-4">
+          <footer
+            id="contact"
             style={{
-              background:
-                'linear-gradient(90deg, transparent 0%, rgba(147, 197, 253, 0.05) 28%, rgba(255, 255, 255, 0.18) 50%, rgba(147, 197, 253, 0.05) 72%, transparent 100%)',
-              mixBlendMode: 'screen',
+              backgroundColor: 'var(--footer-bg)',
+              borderColor: 'var(--footer-border)',
             }}
-            className="cta-sheen-layer pointer-events-none absolute inset-y-0 left-0 w-[42%]"
-          />
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute left-[62%] -top-12 w-36 h-36 rotate-[20deg]"
+            className="w-full max-w-[1200px] mx-auto box-border border rounded-[28px] p-6 sm:p-8 text-[var(--text)] relative overflow-hidden"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="w-full h-full">
-              <path fill="#FFFFFF" fillOpacity="0.16" d={STAR_PATH} />
-            </svg>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
+            {/* Top social / collections header (dark card banner / light clean bordered row) */}
+            <div
               style={{
-                filter:
-                  'drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 42px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 72px rgba(191, 219, 254, 0.85))',
+                background: 'var(--footer-banner-bg)',
+                borderBottom: '1px solid var(--footer-banner-border)',
+                borderRadius: 'var(--footer-banner-radius)',
+                padding: 'var(--footer-banner-pad)',
+                marginBottom: 'var(--footer-banner-mb)',
               }}
-              className="cta-star-ignite-right absolute inset-0 w-full h-full overflow-visible"
+              className="relative isolate overflow-hidden flex flex-wrap gap-5 items-center justify-between"
             >
-              <path fill="#FFFFFF" fillOpacity={0.95} d={STAR_PATH} />
-            </svg>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              style={{
-                filter: 'drop-shadow(0 0 12px rgba(255, 255, 255, 0.95))',
-              }}
-              className="cta-star-light-trace absolute inset-0 w-full h-full overflow-visible"
-            >
-              <path
-                fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity={0.98}
-                vectorEffect="non-scaling-stroke"
-                d={STAR_PATH}
-              />
-            </svg>
-          </span>
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -left-14 top-6 w-28 h-28 -rotate-[12deg]"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="w-full h-full">
-              <path
-                fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity="0.35"
-                strokeWidth="1.5"
-                vectorEffect="non-scaling-stroke"
-                d={STAR_PATH}
-              />
-            </svg>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              style={{
-                filter: 'drop-shadow(0 0 12px rgba(255, 255, 255, 0.9))',
-              }}
-              className="cta-star-ignite-left absolute inset-0 w-full h-full overflow-visible"
-            >
-              <path
-                fill="none"
-                stroke="#FFFFFF"
-                strokeOpacity={0.95}
-                strokeWidth={2}
-                vectorEffect="non-scaling-stroke"
-                d={STAR_PATH}
-              />
-            </svg>
-          </span>
-
-          <div className="relative z-10">
-            <p className="m-0 font-heading font-extrabold text-[20px] sm:text-[22px] tracking-[-0.01em] text-white">
-              {copy.footer.newsletterTitle}
-            </p>
-            <p
-              style={{ color: 'var(--footer-banner-sub)' }}
-              className="m-0 mt-1 text-[15px]"
-            >
-              {copy.footer.newsletterSubtitle}
-            </p>
-          </div>
-
-          <div className="relative z-10 flex flex-wrap gap-2">
-            {(['Facebook', 'Instagram', 'WhatsApp'] as const).map((label) => (
-              <button
-                key={label}
-                type="button"
-                aria-disabled="true"
-                title={`${label} — link pending`}
+              <span
+                aria-hidden="true"
                 style={{
-                  backgroundColor: 'var(--footer-btn-bg)',
-                  color: 'var(--footer-btn-text)',
+                  display: 'var(--footer-banner-fx-display)',
+                  background:
+                    'linear-gradient(90deg, transparent 0%, rgba(147, 197, 253, 0.05) 28%, rgba(255, 255, 255, 0.18) 50%, rgba(147, 197, 253, 0.05) 72%, transparent 100%)',
+                  mixBlendMode: 'screen',
                 }}
-                className="anim-btn border-0 font-medium text-[15px] px-4 py-3 rounded-[12px] opacity-90 cursor-not-allowed"
+                className="cta-sheen-layer pointer-events-none absolute inset-y-0 left-0 w-[42%]"
+              />
+
+              <span
+                aria-hidden="true"
+                style={{ display: 'var(--footer-banner-fx-display)' }}
+                className="pointer-events-none absolute left-[62%] -top-12 w-36 h-36 rotate-[20deg]"
               >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="w-full h-full">
+                  <path fill="#FFFFFF" fillOpacity="0.16" d={STAR_PATH} />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  style={{
+                    filter:
+                      'drop-shadow(0 0 18px rgba(255, 255, 255, 1)) drop-shadow(0 0 42px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 72px rgba(191, 219, 254, 0.85))',
+                  }}
+                  className="cta-star-ignite-right absolute inset-0 w-full h-full overflow-visible"
+                >
+                  <path fill="#FFFFFF" fillOpacity={0.95} d={STAR_PATH} />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  style={{
+                    filter: 'drop-shadow(0 0 12px rgba(255, 255, 255, 0.95))',
+                  }}
+                  className="cta-star-light-trace absolute inset-0 w-full h-full overflow-visible"
+                >
+                  <path
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeOpacity={0.98}
+                    vectorEffect="non-scaling-stroke"
+                    d={STAR_PATH}
+                  />
+                </svg>
+              </span>
+
+              <span
+                aria-hidden="true"
+                style={{ display: 'var(--footer-banner-fx-display)' }}
+                className="pointer-events-none absolute -left-14 top-6 w-28 h-28 -rotate-[12deg]"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="w-full h-full">
+                  <path
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeOpacity="0.35"
+                    strokeWidth="1.5"
+                    vectorEffect="non-scaling-stroke"
+                    d={STAR_PATH}
+                  />
+                </svg>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  style={{
+                    filter: 'drop-shadow(0 0 12px rgba(255, 255, 255, 0.9))',
+                  }}
+                  className="cta-star-ignite-left absolute inset-0 w-full h-full overflow-visible"
+                >
+                  <path
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeOpacity={0.95}
+                    strokeWidth={2}
+                    vectorEffect="non-scaling-stroke"
+                    d={STAR_PATH}
+                  />
+                </svg>
+              </span>
+
+              <div className="relative z-10">
+                <p
+                  style={{ color: 'var(--footer-banner-title)' }}
+                  className="m-0 font-heading font-extrabold text-[20px] sm:text-[22px] tracking-[-0.01em]"
+                >
+                  {copy.footer.newsletterTitle}
+                </p>
+                <p
+                  style={{ color: 'var(--footer-banner-sub)' }}
+                  className="m-0 mt-1 text-[15px]"
+                >
+                  {copy.footer.newsletterSubtitle}
+                </p>
+              </div>
+
+              <div className="relative z-10 flex flex-wrap gap-2">
+                {(['Facebook', 'Instagram', 'WhatsApp'] as const).map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-disabled="true"
+                    title={`${label} — link pending`}
+                    style={{
+                      backgroundColor: 'var(--footer-btn-bg)',
+                      borderColor: 'var(--footer-btn-border)',
+                      color: 'var(--footer-btn-text)',
+                    }}
+                    className="anim-btn border font-medium text-[15px] px-[18px] py-[11px] rounded-[12px] opacity-95 cursor-not-allowed"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
         {/* Footer 4-column grid */}
         <div
@@ -283,6 +299,8 @@ export function Footer({
           </span>
         </div>
       </footer>
+        </div>
+      </SparkleSection>
     </div>
   )
 }

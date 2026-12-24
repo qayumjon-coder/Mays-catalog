@@ -7,6 +7,8 @@ import {
   formatProductCount,
   type FabricKey,
 } from '../data/catalogData'
+import { Reveal } from './Reveal'
+import { SparkleSection } from './SparkleSection'
 import { StableLabel } from './StableLabel'
 
 interface FabricsSectionProps {
@@ -14,9 +16,6 @@ interface FabricsSectionProps {
   onSelectFabric: (fabric: FabricKey | null) => void
   onShowAllProducts: () => void
 }
-
-const STAR_PATH =
-  'M12 0C12.6 7 17 11.4 24 12C17 12.6 12.6 17 12 24C11.4 17 7 12.6 0 12C7 11.4 11.4 7 12 0Z'
 
 export function FabricsSection({
   activeFabric,
@@ -26,23 +25,12 @@ export function FabricsSection({
   const { copy } = useLocale()
 
   return (
-    <div className="relative z-0 overflow-x-clip">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="pointer-events-none absolute top-0 right-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square translate-x-1/2 -translate-y-[15%] rotate-[20deg]"
-      >
-        <path
-          fill="#2F6BFF"
-          style={{ fillOpacity: 'var(--star-fill-opacity)' }}
-          d={STAR_PATH}
-        />
-      </svg>
-
+    <SparkleSection placement="top-right-filled">
       <section
         id="fabrics"
         className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-16 sm:pb-[88px]"
       >
+        <Reveal>
         <div className="flex flex-wrap gap-4 justify-between items-center mb-7">
           <h2 className="m-0 font-heading font-extrabold text-[clamp(28px,3.4vw,40px)] tracking-[-0.02em]">
             {copy.sections.fabricsTitle}
@@ -90,7 +78,8 @@ export function FabricsSection({
             )
           })}
         </div>
+        </Reveal>
       </section>
-    </div>
+    </SparkleSection>
   )
 }

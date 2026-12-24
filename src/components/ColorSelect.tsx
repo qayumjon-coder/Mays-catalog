@@ -164,6 +164,7 @@ export function ColorSelect({
           id={listboxId}
           role="listbox"
           tabIndex={-1}
+          data-lenis-prevent
           aria-labelledby={id}
           style={{ boxShadow: 'var(--menu-shadow)' }}
           className="color-select-menu absolute left-0 right-0 top-[calc(100%+6px)] z-50 m-0 p-1.5 list-none rounded-[16px] border border-[var(--border-strong)] bg-[var(--surface)] min-w-full max-h-[260px] overflow-y-auto box-border"

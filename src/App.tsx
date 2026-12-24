@@ -1,6 +1,8 @@
+import Lenis from 'lenis'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw, X } from 'lucide-react'
 import { LocaleProvider } from './context/LocaleContext'
+import { PageTransitionProvider } from './context/PageTransitionContext'
 import { useLocale } from './context/useLocale'
 import {
   ALL_LOCALES,
@@ -13,6 +15,7 @@ import {
 } from './data/catalogData'
 import { StableLabel } from './components/StableLabel'
 import { MaysLoader } from './components/MaysLoader'
+import { Reveal } from './components/Reveal'
 import { Header, type QuickTagFilter } from './components/Header'
 import { HeroBanner } from './components/HeroBanner'
 import { TrustStrip } from './components/TrustStrip'
@@ -21,7 +24,8 @@ import { ProductCard } from './components/ProductCard'
 import { PromoBanner } from './components/PromoBanner'
 import { FabricsSection } from './components/FabricsSection'
 import { Footer } from './components/Footer'
-import { ProductDetailDialog } from './components/ProductDetailDialog'
+import { ProductPage } from './components/ProductPage'
+import { CatalogPage } from './components/CatalogPage'
 import { SavedProductsPage } from './components/SavedProductsPage'
 import {
   QuoteListPage,
@@ -29,14 +33,28 @@ import {
   type QuotePageItem,
 } from './components/QuoteListPage'
 
-type ActivePage = 'home' | 'saved' | 'quote'
+type ActivePage = 'home' | 'catalog' | 'product' | 'saved' | 'quote'
 
 const SAVED_STORAGE_KEY = 'mays-catalog-saved'
 const QUOTE_STORAGE_KEY = 'mays-catalog-quote'
 
-function parseHashRoute(): { page: ActivePage; sharedSavedIds: string[] } {
-  if (typeof window === 'undefined') return { page: 'home', sharedSavedIds: [] }
+function parseHashRoute(): {
+  page: ActivePage
+  productId: string | null
+  sharedSavedIds: string[]
+} {
+  if (typeof window === 'undefined') {
+    return { page: 'home', productId: null, sharedSavedIds: [] }
+  }
   const hash = window.location.hash || ''
+  if (hash.startsWith('#product/')) {
+    const rawId = decodeURIComponent(hash.slice('#product/'.length).split('?')[0] ?? '')
+    const matched = CATALOG_PRODUCTS.find((p) => p.id === rawId)
+    if (matched) {
+      return { page: 'product', productId: matched.id, sharedSavedIds: [] }
+    }
+    return { page: 'catalog', productId: null, sharedSavedIds: [] }
+  }
   if (hash.startsWith('#saved')) {
     const queryPart = hash.split('?')[1] ?? ''
     const params = new URLSearchParams(queryPart)
@@ -46,12 +64,15 @@ function parseHashRoute(): { page: ActivePage; sharedSavedIds: string[] } {
       .split(',')
       .map((s) => s.trim())
       .filter((id) => validIds.has(id))
-    return { page: 'saved', sharedSavedIds }
+    return { page: 'saved', productId: null, sharedSavedIds }
+  }
+  if (hash.startsWith('#catalog')) {
+    return { page: 'catalog', productId: null, sharedSavedIds: [] }
   }
   if (hash.startsWith('#quote')) {
-    return { page: 'quote', sharedSavedIds: [] }
+    return { page: 'quote', productId: null, sharedSavedIds: [] }
   }
-  return { page: 'home', sharedSavedIds: [] }
+  return { page: 'home', productId: null, sharedSavedIds: [] }
 }
 
 function loadStoredIds(): string[] {
@@ -119,6 +140,29 @@ function loadStoredQuotes(): QuoteEntry[] {
 function AppShell() {
   const { copy } = useLocale()
   const catalogSectionRef = useRef<HTMLElement | null>(null)
+  const lenisRef = useRef<Lenis | null>(null)
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.09,
+      smoothWheel: true,
+      anchors: {
+        offset: -144,
+      },
+    })
+    lenisRef.current = lenis
+    return () => {
+      lenis.destroy()
+      lenisRef.current = null
+    }
+  }, [])
 
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('all')
@@ -130,30 +174,64 @@ function AppShell() {
   const [savedIds, setSavedIds] = useState<string[]>(loadStoredIds)
   const [quoteEntries, setQuoteEntries] = useState<QuoteEntry[]>(loadStoredQuotes)
 
-  const [activePage, setActivePage] = useState<ActivePage>(() => parseHashRoute().page)
-  const [selectedProduct, setSelectedProduct] = useState<CatalogProduct | null>(null)
+  const [initialRoute] = useState(() => parseHashRoute())
+  const [activePage, setActivePage] = useState<ActivePage>(initialRoute.page)
+  const [activeProductId, setActiveProductId] = useState<string>(
+    initialRoute.productId ?? CATALOG_PRODUCTS[0].id,
+  )
 
   useEffect(() => {
     const onHashChange = () => {
-      const { page, sharedSavedIds } = parseHashRoute()
+      const { page, productId, sharedSavedIds } = parseHashRoute()
       setActivePage(page)
+      if (productId) {
+        setActiveProductId(productId)
+      }
       if (sharedSavedIds.length > 0) {
         setSavedIds((prev) => Array.from(new Set([...prev, ...sharedSavedIds])))
       }
-      window.scrollTo({ top: 0, behavior: 'auto' })
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' })
+      }
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  const navigateTo = useCallback((page: ActivePage) => {
+  const navigateTo = useCallback((page: ActivePage, productId?: string) => {
     setActivePage(page)
-    const targetHash = page === 'home' ? '' : `#${page}`
+    if (productId) {
+      setActiveProductId(productId)
+    }
+    const targetHash =
+      page === 'home'
+        ? ''
+        : page === 'product'
+          ? `#product/${productId ?? activeProductId}`
+          : `#${page}`
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash || window.location.pathname)
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+  }, [activeProductId])
+
+  const openProductPage = useCallback(
+    (product: CatalogProduct) => {
+      navigateTo('product', product.id)
+    },
+    [navigateTo],
+  )
+
+  const activeProduct = useMemo(
+    () => CATALOG_PRODUCTS.find((item) => item.id === activeProductId) ?? CATALOG_PRODUCTS[0],
+    [activeProductId],
+  )
 
   useEffect(() => {
     try {
@@ -196,11 +274,22 @@ function AppShell() {
 
   const scrollToCatalog = useCallback(() => {
     window.requestAnimationFrame(() => {
-      catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const target = catalogSectionRef.current
+      if (!target) return
+      if (lenisRef.current) {
+        const offset = window.innerWidth >= 1024 ? -144 : -188
+        lenisRef.current.scrollTo(target, { duration: 0.95, offset })
+        return
+      }
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
   }, [])
 
   const scrollToTop = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 0.9 })
+      return
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
@@ -221,6 +310,81 @@ function AppShell() {
       return [...prev, createDefaultQuoteEntry(productId)]
     })
   }, [])
+
+  const handleConfigureQuote = useCallback(
+    (
+      productId: string,
+      payload: { qty: number; color: string; sizes: string[]; note?: string },
+    ) => {
+      setQuoteEntries((prev) => {
+        const existing = prev.find((item) => item.id === productId)
+        if (existing) {
+          return prev.map((item) =>
+            item.id === productId
+              ? {
+                  ...item,
+                  qty: Math.max(1, Math.round(payload.qty)),
+                  color: payload.color,
+                  sizes: payload.sizes,
+                  note: payload.note ?? item.note,
+                }
+              : item,
+          )
+        }
+        return [
+          ...prev,
+          {
+            id: productId,
+            qty: Math.max(1, Math.round(payload.qty)),
+            color: payload.color,
+            sizes: payload.sizes,
+            note: payload.note ?? '',
+          },
+        ]
+      })
+    },
+    [],
+  )
+
+  const handleRequestSample = useCallback(
+    (
+      productId: string,
+      payload: { color: string; sizes: string[]; note: string },
+    ) => {
+      setQuoteEntries((prev) => {
+        const existing = prev.find((item) => item.id === productId)
+        if (existing) {
+          return prev.map((item) =>
+            item.id === productId
+              ? {
+                  ...item,
+                  color: payload.color,
+                  sizes: payload.sizes,
+                  note: item.note
+                    ? item.note.includes(payload.note)
+                      ? item.note
+                      : `${item.note} · ${payload.note}`
+                    : payload.note,
+                }
+              : item,
+          )
+        }
+        const product = CATALOG_PRODUCTS.find((item) => item.id === productId)
+        return [
+          ...prev,
+          {
+            id: productId,
+            qty: product?.moq ?? 200,
+            color: payload.color,
+            sizes: payload.sizes,
+            note: payload.note,
+          },
+        ]
+      })
+      navigateTo('quote')
+    },
+    [navigateTo],
+  )
 
   const handleAddAllToQuote = useCallback((productIds: string[]) => {
     setQuoteEntries((prev) => {
@@ -291,30 +455,44 @@ function AppShell() {
   const goToCatalogFromAnywhere = useCallback(
     (setup: () => void) => {
       setup()
-      if (activePage !== 'home') {
-        setActivePage('home')
-        if (window.location.hash) {
-          window.history.pushState(null, '', window.location.pathname)
-        }
-        window.setTimeout(() => scrollToCatalog(), 60)
-      } else {
-        scrollToCatalog()
+      if (activePage !== 'catalog') {
+        navigateTo('catalog')
       }
     },
-    [activePage, scrollToCatalog],
+    [activePage, navigateTo],
   )
 
-  const handleResetFilters = useCallback(() => {
+  const handleClearCatalogFilters = useCallback(() => {
     setSearchQuery('')
     setActiveCategory('all')
     setActiveSubCategory(null)
     setActiveFabric(null)
     setActiveQuickTag(null)
     setShowAllProducts(false)
+  }, [])
+
+  const handleResetFilters = useCallback(() => {
+    handleClearCatalogFilters()
     if (activePage !== 'home') {
       navigateTo('home')
     }
-  }, [activePage, navigateTo])
+  }, [activePage, handleClearCatalogFilters, navigateTo])
+
+  const handleGoPrivateLabel = useCallback(() => {
+    setActivePage('home')
+    if (window.location.hash) {
+      window.history.pushState(null, '', window.location.pathname)
+    }
+    window.setTimeout(() => {
+      const target = document.getElementById('private-label')
+      if (!target) return
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(target, { duration: 0.95, offset: -120 })
+      } else {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }, 80)
+  }, [])
 
   const handleShowAllProducts = useCallback(() => {
     goToCatalogFromAnywhere(() => {
@@ -444,6 +622,13 @@ function AppShell() {
     [],
   )
 
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      lenisRef.current?.resize()
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [activePage, displayedCatalog.length, showAllProducts, savedProducts.length, quoteItems.length])
+
   const filterTabs: Array<{ key: CategoryKey; label: string }> = [
     { key: 'all', label: copy.common.all },
     { key: 'tops', label: copy.categories.tops },
@@ -480,8 +665,48 @@ function AppShell() {
         onOpenQuoteList={() => navigateTo('quote')}
       />
 
-      {activePage === 'saved' ? (
-        <main className="flex-1">
+      {activePage === 'catalog' ? (
+        <main key="catalog" className="flex-1 page-transition">
+          <CatalogPage
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            activeSubCategory={activeSubCategory}
+            activeFabric={activeFabric}
+            activeQuickTag={activeQuickTag}
+            savedIds={savedSet}
+            quoteIds={quoteIdSet}
+            onSelectSubCategory={setActiveSubCategory}
+            onSelectFabric={setActiveFabric}
+            onSelectQuickTag={setActiveQuickTag}
+            onResetFilters={handleClearCatalogFilters}
+            onToggleSave={handleToggleSave}
+            onToggleQuote={handleToggleQuote}
+            onOpenProduct={openProductPage}
+            onGoHome={() => navigateTo('home')}
+            onGoPrivateLabel={handleGoPrivateLabel}
+            onOpenQuoteList={() => navigateTo('quote')}
+          />
+        </main>
+      ) : activePage === 'product' ? (
+        <main key={`product-${activeProduct.id}`} className="flex-1 page-transition">
+          <ProductPage
+            product={activeProduct}
+            isSaved={savedSet.has(activeProduct.id)}
+            inQuoteList={quoteIdSet.has(activeProduct.id)}
+            savedIds={savedSet}
+            quoteIds={quoteIdSet}
+            onGoCatalog={handleShowAllProducts}
+            onSelectCategory={handleSelectCategory}
+            onToggleSave={handleToggleSave}
+            onToggleQuote={handleToggleQuote}
+            onConfigureQuote={handleConfigureQuote}
+            onRequestSample={handleRequestSample}
+            onOpenProduct={openProductPage}
+            onOpenQuoteList={() => navigateTo('quote')}
+          />
+        </main>
+      ) : activePage === 'saved' ? (
+        <main key="saved" className="flex-1 page-transition">
           <SavedProductsPage
             savedProducts={savedProducts}
             popularProducts={popularProducts}
@@ -493,11 +718,11 @@ function AppShell() {
             onToggleQuote={handleToggleQuote}
             onAddAllToQuote={handleAddAllToQuote}
             onClearSaved={handleClearSaved}
-            onOpenProduct={setSelectedProduct}
+            onOpenProduct={openProductPage}
           />
         </main>
       ) : activePage === 'quote' ? (
-        <main className="flex-1">
+        <main key="quote" className="flex-1 page-transition">
           <QuoteListPage
             items={quoteItems}
             suggestedProducts={suggestedForQuote}
@@ -515,23 +740,20 @@ function AppShell() {
             onClearItems={handleClearQuote}
             onToggleSave={handleToggleSave}
             onToggleQuote={handleToggleQuote}
-            onOpenProduct={setSelectedProduct}
+            onOpenProduct={openProductPage}
           />
         </main>
       ) : (
-      <main className="flex-1">
+      <main key="home" className="flex-1 page-transition">
         <HeroBanner
           featuredProducts={popularProducts}
           savedIds={savedSet}
           quoteIds={quoteIdSet}
-          onBrowseCatalog={() => {
-            setShowAllProducts(true)
-            scrollToCatalog()
-          }}
+          onBrowseCatalog={handleShowAllProducts}
           onRequestQuote={() => navigateTo('quote')}
           onToggleSave={handleToggleSave}
           onAddToQuote={handleToggleQuote}
-          onOpenProduct={setSelectedProduct}
+          onOpenProduct={openProductPage}
         />
 
         <TrustStrip />
@@ -667,7 +889,7 @@ function AppShell() {
                     inQuoteList={quoteIdSet.has(product.id)}
                     onToggleSave={handleToggleSave}
                     onToggleQuote={handleToggleQuote}
-                    onOpenProduct={setSelectedProduct}
+                    onOpenProduct={openProductPage}
                   />
                 ))}
               </div>
@@ -710,40 +932,42 @@ function AppShell() {
           aria-labelledby="popular-grid-title"
           className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-16 sm:pb-[88px]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
-            <h2
-              id="popular-grid-title"
-              className="m-0 font-heading font-extrabold text-[clamp(28px,3.4vw,40px)] tracking-[-0.02em] text-[var(--text)]"
-            >
-              {copy.sections.popularTitle}
-            </h2>
-            <button
-              type="button"
-              onClick={() => handleSelectQuickTag('popular')}
-              className="anim-btn cursor-pointer bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)] font-medium text-[15px] px-5 py-3 rounded-[12px] whitespace-nowrap"
-            >
-              <StableLabel
-                values={ALL_LOCALES.map(
-                  (code) => `${CATALOG_COPY[code].common.all} →`,
-                )}
-                current={`${copy.common.all} →`}
-              />
-            </button>
-          </div>
+          <Reveal>
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
+              <h2
+                id="popular-grid-title"
+                className="m-0 font-heading font-extrabold text-[clamp(28px,3.4vw,40px)] tracking-[-0.02em] text-[var(--text)]"
+              >
+                {copy.sections.popularTitle}
+              </h2>
+              <button
+                type="button"
+                onClick={() => handleSelectQuickTag('popular')}
+                className="anim-btn cursor-pointer bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-[var(--text)] font-medium text-[15px] px-5 py-3 rounded-[12px] whitespace-nowrap"
+              >
+                <StableLabel
+                  values={ALL_LOCALES.map(
+                    (code) => `${CATALOG_COPY[code].common.all} →`,
+                  )}
+                  current={`${copy.common.all} →`}
+                />
+              </button>
+            </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {popularProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isSaved={savedSet.has(product.id)}
-                inQuoteList={quoteIdSet.has(product.id)}
-                onToggleSave={handleToggleSave}
-                onToggleQuote={handleToggleQuote}
-                onOpenProduct={setSelectedProduct}
-              />
-            ))}
-          </div>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {popularProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  isSaved={savedSet.has(product.id)}
+                  inQuoteList={quoteIdSet.has(product.id)}
+                  onToggleSave={handleToggleSave}
+                  onToggleQuote={handleToggleQuote}
+                  onOpenProduct={openProductPage}
+                />
+              ))}
+            </div>
+          </Reveal>
         </section>
       </main>
       )}
@@ -753,15 +977,6 @@ function AppShell() {
         onOpenQuoteList={() => navigateTo('quote')}
         onScrollTop={scrollToTop}
       />
-
-      <ProductDetailDialog
-        product={selectedProduct}
-        isSaved={selectedProduct ? savedSet.has(selectedProduct.id) : false}
-        inQuoteList={selectedProduct ? quoteIdSet.has(selectedProduct.id) : false}
-        onClose={() => setSelectedProduct(null)}
-        onToggleSave={handleToggleSave}
-        onToggleQuote={handleToggleQuote}
-      />
     </div>
   )
 }
@@ -769,7 +984,9 @@ function AppShell() {
 export default function App() {
   return (
     <LocaleProvider>
-      <AppShell />
+      <PageTransitionProvider>
+        <AppShell />
+      </PageTransitionProvider>
     </LocaleProvider>
   )
 }

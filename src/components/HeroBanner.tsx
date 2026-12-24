@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLocale } from '../context/useLocale'
 import {
   formatLeadTime,
   formatPriceFrom,
   type CatalogProduct,
 } from '../data/catalogData'
+import { useSparkleParallaxFallback } from '../hooks/useSparkleParallaxFallback'
 
 interface HeroBannerProps {
   featuredProducts: CatalogProduct[]
@@ -143,6 +144,8 @@ export function HeroBanner({
 
   const [activeIndex, setActiveIndex] = useState(0)
   const [swatchMap, setSwatchMap] = useState<Record<string, number>>({})
+  const heroRef = useRef<HTMLElement>(null)
+  useSparkleParallaxFallback(heroRef)
 
   const activeProduct = featuredProducts[activeIndex] ?? featuredProducts[0]
   const activeSwatchIdx = activeProduct ? swatchMap[activeProduct.id] ?? 0 : 0
@@ -176,13 +179,14 @@ export function HeroBanner({
   return (
     <>
       <section
+        ref={heroRef}
         style={{ background: 'var(--hero-section-bg)' }}
         className="relative z-0 isolate overflow-hidden w-full -mt-7 sm:-mt-10 pt-[76px] sm:pt-[112px] lg:pt-[136px] pb-24 sm:pb-28 lg:pb-36"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className="pointer-events-none absolute left-0 top-0 -z-10 w-[260px] lg:w-[300px] h-[260px] lg:h-[300px] -translate-x-[45%] -translate-y-[25%] -rotate-[18deg]"
+          className="pointer-events-none absolute left-0 top-0 -z-10 w-[260px] lg:w-[300px] h-[260px] lg:h-[300px] [transform:translate(-45%,-25%)_rotate(-18deg)] sparkle-parallax-left"
         >
           <path fill="#FFFFFF" fillOpacity="0.1" d={STAR_PATH} />
         </svg>
@@ -190,7 +194,7 @@ export function HeroBanner({
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className="pointer-events-none absolute right-0 bottom-6 -z-10 w-[280px] lg:w-[320px] h-[280px] lg:h-[320px] translate-x-[35%] translate-y-[20%] rotate-[14deg]"
+          className="pointer-events-none absolute right-0 bottom-6 -z-10 w-[280px] lg:w-[320px] h-[280px] lg:h-[320px] [transform:translate(35%,20%)_rotate(14deg)] sparkle-parallax-right"
         >
           <path
             fill="none"
@@ -218,18 +222,18 @@ export function HeroBanner({
                 {lead.subtitle}
               </p>
 
-              <div className="flex flex-col sm:inline-flex sm:flex-row w-full sm:w-auto rounded-[12px] overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
+              <div className="flex flex-col-reverse sm:inline-flex sm:flex-row w-full sm:w-auto rounded-[16px] bg-white/14 p-1 gap-1 shadow-[0_12px_30px_rgba(0,0,0,0.18)]">
                 <button
                   type="button"
                   onClick={onBrowseCatalog}
-                  className="anim-btn flex items-center justify-center sm:justify-start bg-white hover:bg-[#F3F6FD] text-[#0B1220] font-semibold text-[16px] px-7 min-h-[56px] border-0 cursor-pointer"
+                  className="flex items-center justify-center sm:justify-start bg-white hover:bg-[#F3F6FD] text-[#0B1220] font-semibold text-[16px] px-7 min-h-[52px] rounded-[12px] border-0 cursor-pointer transition-colors duration-150"
                 >
                   {lead.primaryCta}
                 </button>
                 <button
                   type="button"
                   onClick={onRequestQuote}
-                  className="flex flex-col items-center sm:items-start justify-center text-center sm:text-left bg-white/14 hover:bg-white/22 text-white px-5 py-2.5 sm:py-2 text-[13px] leading-[1.35] min-h-[56px] box-border border-0 cursor-pointer transition-colors"
+                  className="flex flex-col items-center sm:items-start justify-center text-center sm:text-left bg-transparent hover:bg-white/10 text-white px-5 py-2.5 sm:py-2 text-[13px] leading-[1.35] min-h-[52px] rounded-[12px] box-border border-0 cursor-pointer transition-colors duration-150"
                 >
                   <span className="font-semibold">{qq.needQuoteLabel}</span>
                   <span className="text-white/90">{qq.replyTimeLabel}</span>

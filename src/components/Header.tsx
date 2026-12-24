@@ -24,7 +24,7 @@ interface HeaderProps {
   onSelectQuickTag: (tag: QuickTagFilter | null) => void
   onShowAllProducts: () => void
   onResetAll: () => void
-  activePage?: 'home' | 'saved' | 'quote'
+  activePage?: 'home' | 'catalog' | 'product' | 'saved' | 'quote'
   savedCount: number
   quoteCount: number
   onOpenSaved: () => void
@@ -61,6 +61,10 @@ export function Header({
   const [isCatalogOpen, setIsCatalogOpen] = useState(false)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
+  const activeLocaleIndex = Math.max(
+    0,
+    LOCALES.findIndex((item) => item.code === locale),
+  )
 
   const updatePillsFade = () => {
     const el = pillsScrollRef.current
@@ -106,7 +110,7 @@ export function Header({
   }
 
   return (
-    <div className="sticky top-0 z-50 w-full bg-[var(--bg)] rounded-b-[28px] sm:rounded-b-[40px] pt-2.5 sm:pt-3 pb-2.5 sm:pb-3">
+    <div className="sticky top-0 z-50 w-full bg-[var(--bg)] rounded-b-[28px] sm:rounded-b-[40px] pt-2.5 sm:pt-3 pb-3.5 sm:pb-4 lg:pb-3">
       <header className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 flex flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-3">
           <a
             href="#top"
@@ -136,7 +140,7 @@ export function Header({
               aria-haspopup="menu"
               onClick={() => setIsCatalogOpen((prev) => !prev)}
               className={`anim-btn flex items-center gap-2 h-[40px] sm:h-[44px] box-border px-3 sm:px-4 rounded-[12px] bg-[var(--surface)] border text-[var(--text)] font-semibold text-[14px] sm:text-[15px] cursor-pointer shrink-0 transition-colors ${
-                isCatalogOpen
+                isCatalogOpen || activePage === 'catalog' || activePage === 'product'
                   ? 'border-[var(--accent)]'
                   : 'border-[var(--border)] hover:border-[var(--accent)]'
               }`}
@@ -247,8 +251,17 @@ export function Header({
                     role="group"
                     aria-label={copy.common.languageAriaLabel}
                     style={{ backgroundColor: 'var(--lang-pill-bg)' }}
-                    className="flex gap-[2px] p-[3px] rounded-[12px]"
+                    className="relative isolate flex gap-[2px] p-[3px] rounded-[12px]"
                   >
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        backgroundColor: 'var(--lang-active-bg)',
+                        boxShadow: 'var(--lang-active-shadow)',
+                        transform: `translate3d(${activeLocaleIndex * 44}px, 0, 0)`,
+                      }}
+                      className="lang-pill-thumb pointer-events-none absolute top-[3px] left-[3px] w-[42px] h-[34px] rounded-[9px]"
+                    />
                     {LOCALES.map(({ code, label }) => {
                       const isCurrent = locale === code
                       return (
@@ -258,16 +271,10 @@ export function Header({
                           onClick={() => setLocale(code)}
                           aria-label={label}
                           aria-pressed={isCurrent}
-                          style={
+                          className={`lang-flag-btn relative z-10 flex items-center justify-center w-[42px] h-[34px] border-0 bg-transparent rounded-[9px] cursor-pointer p-0 ${
                             isCurrent
-                              ? {
-                                  backgroundColor: 'var(--lang-active-bg)',
-                                  boxShadow: 'var(--lang-active-shadow)',
-                                }
-                              : undefined
-                          }
-                          className={`flex items-center justify-center w-[42px] h-[34px] border-0 rounded-[9px] cursor-pointer p-0 transition-opacity ${
-                            isCurrent ? 'opacity-100' : 'bg-transparent opacity-70'
+                              ? 'opacity-100 scale-100'
+                              : 'opacity-65 scale-[0.92] hover:opacity-95'
                           }`}
                         >
                           <FlagIcon locale={code} />
@@ -326,8 +333,17 @@ export function Header({
               role="group"
               aria-label={copy.common.languageAriaLabel}
               style={{ backgroundColor: 'var(--lang-pill-bg)' }}
-              className="hidden sm:flex gap-[2px] p-[3px] rounded-[12px]"
+              className="hidden sm:flex relative isolate gap-[2px] p-[3px] rounded-[12px]"
             >
+              <span
+                aria-hidden="true"
+                style={{
+                  backgroundColor: 'var(--lang-active-bg)',
+                  boxShadow: 'var(--lang-active-shadow)',
+                  transform: `translate3d(${activeLocaleIndex * 46}px, 0, 0)`,
+                }}
+                className="lang-pill-thumb pointer-events-none absolute top-[3px] left-[3px] w-[44px] h-[36px] rounded-[9px]"
+              />
               {LOCALES.map(({ code, label }) => {
                 const isCurrent = locale === code
                 return (
@@ -337,18 +353,10 @@ export function Header({
                     onClick={() => setLocale(code)}
                     aria-label={label}
                     aria-pressed={isCurrent}
-                    style={
+                    className={`lang-flag-btn relative z-10 flex items-center justify-center w-[44px] h-[36px] border-0 bg-transparent rounded-[9px] cursor-pointer p-0 ${
                       isCurrent
-                        ? {
-                            backgroundColor: 'var(--lang-active-bg)',
-                            boxShadow: 'var(--lang-active-shadow)',
-                          }
-                        : undefined
-                    }
-                    className={`flex items-center justify-center w-[44px] h-[36px] border-0 rounded-[9px] cursor-pointer p-0 transition-opacity ${
-                      isCurrent
-                        ? 'opacity-100'
-                        : 'bg-transparent opacity-70 hover:opacity-100'
+                        ? 'opacity-100 scale-100'
+                        : 'opacity-65 scale-[0.92] hover:opacity-100 hover:scale-[0.98]'
                     }`}
                   >
                     <FlagIcon locale={code} />
@@ -428,7 +436,7 @@ export function Header({
                   background:
                     'linear-gradient(90deg, var(--bg) 0%, transparent 100%)',
                 }}
-                className="pointer-events-none absolute -left-4 sm:left-0 top-2 bottom-0 w-7 z-10"
+                className="pointer-events-none absolute -left-3 top-2 bottom-0 w-9 z-10 lg:hidden"
               />
             )}
             {canScrollRight && (
@@ -438,14 +446,14 @@ export function Header({
                   background:
                     'linear-gradient(270deg, var(--bg) 0%, transparent 100%)',
                 }}
-                className="pointer-events-none absolute -right-4 sm:right-0 top-2 bottom-0 w-9 z-10"
+                className="pointer-events-none absolute right-0 top-2 bottom-0 w-10 z-10 lg:hidden"
               />
             )}
 
             <div
               ref={pillsScrollRef}
               onScroll={updatePillsFade}
-              className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar -mx-4 pl-1 pr-4 py-1 -my-1 sm:-mx-3 sm:px-0"
+              className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto lg:overflow-visible no-scrollbar -ml-3 lg:-mr-3 py-1 -my-1 pr-6 lg:pr-0"
             >
               <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 {SUBCATEGORY_KEYS.map((sub) => {

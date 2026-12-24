@@ -36,6 +36,7 @@ export function ProductDetailDialog({
     <dialog
       ref={dialogRef}
       tabIndex={-1}
+      data-lenis-prevent
       aria-labelledby={titleId}
       {...dialogExtraProps}
       className="m-auto w-[min(92vw,720px)] max-h-[88dvh] overflow-y-auto rounded-[18px] border border-[var(--border-strong)] bg-[var(--surface)] p-0 text-[var(--text)] shadow-2xl"

@@ -19,9 +19,8 @@ import {
 } from '../data/catalogData'
 import { ColorSelect } from './ColorSelect'
 import { ProductCard } from './ProductCard'
-
-const STAR_PATH =
-  'M12 0C12.6 7 17 11.4 24 12C17 12.6 12.6 17 12 24C11.4 17 7 12.6 0 12C7 11.4 11.4 7 12 0Z'
+import { Reveal } from './Reveal'
+import { SparkleSection } from './SparkleSection'
 
 const SIZE_OPTIONS = ['S', 'M', 'L', 'XL', 'XXL'] as const
 
@@ -192,19 +191,7 @@ export function QuoteListPage({
       {!showFilledLayout ? (
         <>
           {/* Empty State Hero */}
-          <div className="relative z-0 overflow-x-clip">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-0 left-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square -translate-x-1/2 -translate-y-[15%] -rotate-[18deg]"
-            >
-              <path
-                fill="#2F6BFF"
-                style={{ fillOpacity: 'var(--star-fill-opacity)' }}
-                d={STAR_PATH}
-              />
-            </svg>
-
+          <SparkleSection placement="top-left-filled">
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 py-14 sm:pt-14 sm:pb-[72px] text-center">
               <span
                 style={{
@@ -240,28 +227,12 @@ export function QuoteListPage({
                 </button>
               </div>
             </section>
-          </div>
+          </SparkleSection>
 
           {/* Popular right now */}
-          <div className="relative z-0 overflow-x-clip">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square translate-x-1/2 translate-y-[15%] rotate-[14deg]"
-            >
-              <path
-                fill="none"
-                strokeWidth="2"
-                vectorEffect="non-scaling-stroke"
-                style={{
-                  stroke: 'var(--star-stroke-color)',
-                  strokeOpacity: 'var(--star-stroke-opacity)',
-                }}
-                d={STAR_PATH}
-              />
-            </svg>
-
+          <SparkleSection placement="bottom-right-outline">
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-20 sm:pb-24">
+              <Reveal>
               <div className="mb-7">
                 <h2 className="m-0 font-heading font-extrabold text-[clamp(28px,3.4vw,40px)] tracking-[-0.02em] text-[var(--text)]">
                   {qp.popularTitle}
@@ -281,25 +252,14 @@ export function QuoteListPage({
                   />
                 ))}
               </div>
+              </Reveal>
             </section>
-          </div>
+          </SparkleSection>
         </>
       ) : (
         <>
           {/* Filled Header */}
-          <div className="relative z-0 overflow-x-clip">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-0 left-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square -translate-x-1/2 -translate-y-[15%] -rotate-[18deg]"
-            >
-              <path
-                fill="#2F6BFF"
-                style={{ fillOpacity: 'var(--star-fill-opacity)' }}
-                d={STAR_PATH}
-              />
-            </svg>
-
+          <SparkleSection placement="top-left-filled">
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pt-2 pb-8">
               <h1 className="m-0 mb-2 font-heading font-extrabold text-[clamp(34px,4.5vw,52px)] leading-[1.1] tracking-[-0.02em] text-[var(--text)]">
                 {copy.common.quoteList}
@@ -310,7 +270,7 @@ export function QuoteListPage({
                   : qp.generalSubtitle}
               </p>
             </section>
-          </div>
+          </SparkleSection>
 
           {submittedRef ? (
             <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-20 sm:pb-24">
@@ -766,25 +726,9 @@ export function QuoteListPage({
 
           {/* You may also add */}
           {suggestedProducts.length > 0 && (
-            <div className="relative z-0 overflow-x-clip">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="pointer-events-none absolute bottom-0 right-0 -z-10 w-[clamp(160px,22vw,300px)] h-auto aspect-square translate-x-1/2 translate-y-[15%] rotate-[14deg]"
-              >
-                <path
-                  fill="none"
-                  strokeWidth="2"
-                  vectorEffect="non-scaling-stroke"
-                  style={{
-                    stroke: 'var(--star-stroke-color)',
-                    strokeOpacity: 'var(--star-stroke-opacity)',
-                  }}
-                  d={STAR_PATH}
-                />
-              </svg>
-
+            <SparkleSection placement="bottom-right-outline">
               <section className="w-full max-w-[1200px] mx-auto box-border px-4 sm:px-8 pb-20 sm:pb-24">
+                <Reveal>
                 <div className="mb-7">
                   <h2 className="m-0 font-heading font-extrabold text-[clamp(28px,3.4vw,40px)] tracking-[-0.02em] text-[var(--text)]">
                     {qp.youMayAlsoAdd}
@@ -804,8 +748,9 @@ export function QuoteListPage({
                     />
                   ))}
                 </div>
+                </Reveal>
               </section>
-            </div>
+            </SparkleSection>
           )}
         </>
       )}
